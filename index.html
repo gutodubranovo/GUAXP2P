@@ -175,7 +175,7 @@
         }
 
         .btn-sell { background: linear-gradient(90deg, #ff4d4d, #b30000); color: #fff; }
-        .btn-pyg { background: linear-gradient(90deg, #00ff88, #008044); color: #fff; }
+        .btn-lottery { background: linear-gradient(90deg, #ff9900, #cc5200); color: #fff; }
         .btn-partner { background: linear-gradient(90deg, #6a11cb, #2575fc); color: #fff; }
         .btn-crypto { background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; }
 
@@ -336,7 +336,7 @@
         .wallet-row input { padding: 8px; font-size: 0.75rem; background: #05070a; }
         .btn-copy-small { background: var(--gold); border: none; padding: 8px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.7rem; }
 
-        #qrcode, #pyg-qrcode, #partner-qrcode { background: #fff; padding: 10px; border-radius: 12px; margin: 20px 0; }
+        #qrcode, #partner-qrcode { background: #fff; padding: 10px; border-radius: 12px; margin: 20px 0; }
 
         /* PROTEÇÃO HONEYPOT */
         .hp-field {
@@ -409,11 +409,29 @@
             <button class="btn-primary btn-sell" style="margin-bottom: 0; flex: 1;" onclick="goToScreen(4)">VENDER USD</button>
         </div>
 
-        <button class="btn-primary btn-pyg" onclick="goToScreen(6)">Comprar Guaranis</button>
+        <!-- BOTÃO LOTERIA QUE AVANÇA PARA A PÁGINA COM AVISO -->
+        <button class="btn-primary btn-lottery" onclick="goToScreen(6)">LOTERIA</button>
         <button class="btn-primary btn-partner" onclick="goToScreen(12)">PARCEIROS PAY</button>
 
         <button class="btn-discreet" onclick="goToScreen(8)">Cadastro Vendedor</button>
         <button class="btn-discreet" onclick="goToScreen(9)">LOGIN</button>
+    </section>
+
+    <!-- TELA 6: PÁGINA DA LOTERIA (AVISO EM CONSTRUÇÃO) -->
+    <section id="screen-6" class="screen">
+        <div class="card" style="text-align: center; border: 1px solid var(--gold);">
+            <div style="font-size: 3.5rem; margin-bottom: 15px;">🎰</div>
+            <h2 style="color: var(--gold); margin-bottom: 15px; font-size: 1.5rem;">LOTERIA GUAX</h2>
+            <div style="background: rgba(255, 204, 0, 0.08); padding: 20px; border-radius: 15px; border: 1px dashed var(--gold); margin-bottom: 25px;">
+                <p style="color: #fff; font-size: 1.05rem; font-weight: 700; line-height: 1.5;">
+                    ⚠️ Módulo em construção... Em breve novidades!
+                </p>
+                <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 10px;">
+                    Estamos desenvolvendo um sistema transparente e seguro para sorteios descentralizados. Fique atento às atualizações!
+                </p>
+            </div>
+            <button class="btn-primary" onclick="goToScreen(1)">Voltar ao Início</button>
+        </div>
     </section>
 
     <!-- TELA 2: FORMULÁRIO COMPRA USDT -->
@@ -503,37 +521,6 @@
             <div class="warning-text">⚠️ REVISE TODO O PEDIDO ANTES DE ENVIAR SEUS ATIVOS. NÃO CLIQUE NO BOTÃO CASO NÃO TENHA ENVIADO OS ATIVOS. EM CASO DE ENVIO PARA CARTEIRA OU REDE ERRADA OS ATIVOS SERÃO PERDIDOS.⚠️</div>
             <button class="btn-primary btn-sell" onclick="finishOrder('sell')">Envio Confirmado</button>
             <button class="btn-back" onclick="goToScreen(4)">Corrigir Dados</button>
-        </div>
-    </section>
-
-    <!-- TELA 6: FORMULÁRIO COMPRA GUARANIS -->
-    <section id="screen-6" class="screen">
-        <div class="card">
-            <h2 style="margin-bottom: 25px; color: var(--success); text-align: center;">Comprar Guaranis (PYG)</h2>
-            <input type="text" id="pyg-hp" class="hp-field" autocomplete="off" tabindex="-1">
-
-            <div class="input-group"><label>Nome Completo (Sem abreviações)</label><input type="text" id="pyg-name" placeholder="Nome Completo"></div>
-            <div class="input-group"><label>E-mail Obrigatório</label><input type="email" id="pyg-email" placeholder="seu@email.com"></div>
-            <div class="input-group"><label>WhatsApp</label><input type="tel" id="pyg-whatsapp" placeholder="DDD + Número"></div>
-            <div class="input-group"><label>Valor em Reais (BRL) - Min 60 / Max 5.000</label><input type="number" id="pyg-brl-input" placeholder="100" oninput="calculatePyg()"></div>
-            <div class="math-box"><div class="live-indicator"><div class="dot"></div> LIVE</div><div class="math-row"><span>Cotação Guarani:</span><div style="display: flex; align-items: center; gap: 8px;"><button onclick="manualRefresh(this, 'pyg')" class="refresh-trigger">↻</button><span id="pyg-rate-display" style="color: var(--gold); font-weight: bold;">1.070 GS</span></div></div><div class="math-row"><span>Taxa de Conversão:</span><span>1%</span></div><div class="math-total"><span>Você recebe:</span><span id="pyg-receive-display">0 GS</span></div></div>
-            <div class="input-group"><label>Forma de Retirada</label><select id="pyg-delivery" onchange="calculatePyg()"><option value="DELIVERY">DELIVERY (Taxa 10.000 PYG)</option><option value="RETIRAR EM MÃOS">RETIRAR EM MÃOS (Grátis)</option></select></div>
-            <div class="input-group"><label>Cód. Vendedor (Opcional)</label><input type="text" id="pyg-seller-code" placeholder="#0000"></div>
-            <button class="btn-primary btn-pyg" onclick="validatePygStep()">Avançar para Pix</button>
-            <button class="btn-back" onclick="goToScreen(1)">Voltar ao Início</button>
-        </div>
-    </section>
-
-    <!-- TELA 7: PAGAMENTO GUARANIS -->
-    <section id="screen-7" class="screen">
-        <div class="card" style="text-align: center;">
-            <h2 style="color: var(--gold);">Pagamento Pix (PYG)</h2>
-            <p id="pyg-final-brl" style="font-size: 2.5rem; font-weight: 900; color: #fff; margin: 15px 0;">R$ 0,00</p>
-            <canvas id="pyg-qrcode"></canvas>
-            <div class="input-group" style="text-align: left;"><label>Pix Copia e Cola</label><div style="display: flex; gap: 5px;"><input type="text" id="pyg-pix-code" value="00020126580014BR.GOV.BCB.PIX013651f66eed-55f8-4edb-8cc2-76600560a22a5204000053039865802BR5925GUAX TECNOLOGIA E SERVICO6009SAO PAULO62140510irVSBh5BWc6304FDEC" readonly><button onclick="copyPix('pyg-pix-code')" class="btn-copy-small">Copiar</button></div></div>
-            <div class="warning-text">⚠️ NÃO CLIQUE NO BOTÃO CASO NÃO TENHA EFETUADO O PAGAMENTO.⚠️</div>
-            <button class="btn-primary btn-pyg" onclick="finishOrder('pyg')">Pagamento Concluído</button>
-            <button class="btn-back" onclick="goToScreen(6)">Voltar e Corrigir</button>
         </div>
     </section>
 
@@ -699,12 +686,10 @@
         let selectedPartner = "";
         let isJZOrder = false;
 
-        // Variável que armazena temporariamente o seu token do GitHub apenas durante a sessão de login
         let sessionGitHubToken = "";
 
-        // CONFIGURAÇÕES DO SEU REPOSITÓRIO NO GITHUB
-        const GITHUB_OWNER = "gutodubranovo"; // Seu usuário do GitHub
-        const GITHUB_REPO = "GUAXP2P";  // Substitua pelo nome exato do seu repositório no GitHub se for diferente
+        const GITHUB_OWNER = "gutodubranovo"; 
+        const GITHUB_REPO = "GUAXP2P";  
         const FILE_PATH = "status.json";
 
         // =========================================================================
@@ -720,11 +705,10 @@
             fetchRate();
             fetchTicker();
             setInterval(fetchRate, 10000); 
-            setInterval(fetchServerStatus, 5000); // Verifica o status continuamente a cada 5s
+            setInterval(fetchServerStatus, 5000); 
             updateDashboard(); 
         });
 
-        // 1. Busca o status real lendo o arquivo status.json na raiz do site
         async function fetchServerStatus() {
             try {
                 const res = await fetch("status.json?_=" + Date.now(), {
@@ -732,7 +716,7 @@
                 });
                 if (res.ok) {
                     const data = await res.json();
-                    currentServerStatus = data.status; // 'ON' ou 'OFF'
+                    currentServerStatus = data.status; 
                     renderStatusUI();
                     enforceServerStatusLock();
                 }
@@ -741,7 +725,6 @@
             }
         }
 
-        // Garante que se o status for 'OFF', todos os usuários são travados na tela de manutenção
         function enforceServerStatusLock() {
             const currentActive = document.querySelector('.screen.active');
             const currentId = currentActive ? currentActive.id : '';
@@ -779,7 +762,6 @@
             }
         }
 
-        // 2. Altera o status usando a API do GitHub diretamente pelo painel
         async function toggleSystemOnServer() {
             if (!sessionGitHubToken) {
                 return alert("Sessão expirada. Faça login novamente com seu Token do GitHub.");
@@ -792,7 +774,6 @@
             btn.innerText = "ATUALIZANDO NO GITHUB...";
 
             try {
-                // Pega o SHA atual do arquivo no GitHub (exigido pela API para alteração)
                 const getFile = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
                     headers: { "Authorization": `token ${sessionGitHubToken}` }
                 });
@@ -802,10 +783,8 @@
                     throw new Error("Arquivo status.json não encontrado no repositório.");
                 }
 
-                // Codifica o novo status em Base64
                 const contentBase64 = btoa(JSON.stringify({ status: targetStatus }, null, 2));
 
-                // Envia o comando de atualização para o GitHub
                 const updateFile = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${FILE_PATH}`, {
                     method: "PUT",
                     headers: {
@@ -891,17 +870,16 @@
             return true;
         }
 
-        // Sistema de login seguro: exige o usuário e o Token do GitHub como senha
         function handleLogin() {
             const user = document.getElementById('adm-user').value.trim();
             const pass = document.getElementById('adm-pass').value.trim();
 
             if (user === 'gutodubra' && pass.startsWith('ghp_')) {
-                sessionGitHubToken = pass; // Armazena na memória da aba de forma segura
+                sessionGitHubToken = pass; 
                 updateDashboard(); 
                 fetchServerStatus();
                 goToScreen(10); 
-                document.getElementById('adm-pass').value = ""; // Limpa a senha do campo por segurança
+                document.getElementById('adm-pass').value = ""; 
             } else {
                 alert("Acesso Negado! Usuário incorreto ou Token do GitHub inválido (deve iniciar com 'ghp_').");
             }
@@ -1003,9 +981,6 @@
         async function manualRefresh(btn, type) {
             btn.classList.add('spinning');
             await fetchRate();
-            if(type === 'pyg') {
-                calculatePyg();
-            }
             setTimeout(() => {
                 btn.classList.remove('spinning');
             }, 600);
@@ -1057,20 +1032,6 @@
                 const finalBrl = usd * sellRate;
                 document.getElementById('sell-receive-display').innerText = `R$ ${finalBrl.toLocaleString('pt-BR', {minimumFractionDigits: 2})}`;
             } else { document.getElementById('sell-receive-display').innerText = `R$ 0,00`; }
-        }
-
-        function calculatePyg() {
-            const brl = parseFloat(document.getElementById('pyg-brl-input').value) || 0;
-            const delivery = document.getElementById('pyg-delivery').value;
-            const rate = 1070; 
-            const spread = 0.06; 
-            document.getElementById('pyg-rate-display').innerText = `${rate.toLocaleString()} GS`;
-            if (brl >= 60 && brl <= 10000) {
-                let bruto = brl * rate;
-                let liquido = bruto * (1 - spread);
-                if (delivery === "DELIVERY") liquido -= 10000;
-                document.getElementById('pyg-receive-display').innerText = `${Math.floor(liquido).toLocaleString()} GS`;
-            } else { document.getElementById('pyg-receive-display').innerText = `0 GS`; }
         }
 
         function executarCalculoJZ_V3() {
@@ -1153,10 +1114,7 @@
         function sendEmailSummary(data) {
             let sig = data.sig || "";
             if(!sig) {
-                if(data.type.includes('GUARANIS')) {
-                    const cleanPyg = String(data.receive).replace(/[^\d]/g, '');
-                    sig = "PYG" + Math.random().toString(36).substring(2, 4).toUpperCase() + cleanPyg.slice(-4);
-                } else if(data.type === 'COMPRA') {
+                if(data.type === 'COMPRA') {
                     sig = generateSecuritySig(data.receive);
                 } else {
                     sig = "SELL" + Math.random().toString(36).substring(2, 4).toUpperCase();
@@ -1180,40 +1138,6 @@
             };
 
             emailjs.send('service_fe87b8k', 'template_7dhr9rl', templateParams);
-        }
-
-        function validatePygStep() {
-            if (currentServerStatus === "OFF") return alert("Sistema em manutenção temporária.");
-            if (document.getElementById('pyg-hp').value.trim() !== '') return;
-            if (!checkHumanSpeed()) return;
-            if (!checkRateLimit()) return;
-
-            const name = document.getElementById('pyg-name').value.trim();
-            const email = document.getElementById('pyg-email').value.trim();
-            const brl = parseFloat(document.getElementById('pyg-brl-input').value);
-
-            if (name.split(' ').length < 2 || !email.includes('@') || isNaN(brl) || brl < 60 || brl > 5000) {
-                return alert("Verifique os campos obrigatórios e os limites.");
-            }
-            if (isBotPattern(name) || isBotPattern(email)) {
-                return alert("Dados inválidos identificados pelo sistema de segurança.");
-            }
-
-            orderData = { 
-                type: 'COMPRA GUARANIS', 
-                name, 
-                email, 
-                brl, 
-                whatsapp: document.getElementById('pyg-whatsapp').value, 
-                delivery: document.getElementById('pyg-delivery').value, 
-                receive: document.getElementById('pyg-receive-display').innerText, 
-                sellerCode: document.getElementById('pyg-seller-code').value || 'Nenhum' 
-            };
-
-            sendEmailSummary(orderData);
-            document.getElementById('pyg-final-brl').innerText = `R$ ${brl.toFixed(2)}`;
-            new QRious({ element: document.getElementById('pyg-qrcode'), value: "00020126580014BR.GOV.BCB.PIX013651f66eed-55f8-4edb-8cc2-76600560a22a5204000053039865802BR5925GUAX TECNOLOGIA E SERVICO6009SAO PAULO62140510irVSBh5BWc6304FDEC", size: 220 });
-            goToScreen(7);
         }
 
         function validateStep2() {
@@ -1321,7 +1245,6 @@
             const sig = orderData.sig;
             if(type === 'buy') { msg = `ORDEM DE COMPRA USDT\nNome: ${orderData.name}\nEmail: ${orderData.email}\nWhatsApp: ${orderData.whatsapp}\nValor: R$ ${orderData.brl.toFixed(2)}\nRecebe: ${orderData.receive}\nCarteira: ${orderData.wallet}\nRede: ${orderData.network}\nCód. Vendedor: ${orderData.sellerCode}\nSIG: ${sig}`; }
             else if(type === 'sell') { msg = `ORDEM DE VENDA USDT\nNome: ${orderData.name}\nEmail: ${orderData.email}\nEnviado: ${orderData.usd} ${orderData.coin}\nReceber: ${orderData.receive}\nChave Pix: ${orderData.pix}\nCód. Vendedor: ${orderData.sellerCode}\nSIG: ${sig}`; }
-            else if(type === 'pyg') { msg = `ORDEM COMPRA GUARANIS\nName: ${orderData.name}\nEmail: ${orderData.email}\nValor: R$ ${orderData.brl.toFixed(2)}\nRecebe: ${orderData.receive}\nRetirada: ${orderData.delivery}\nWhatsApp: ${orderData.whatsapp}\nCód. Vendedor: ${orderData.sellerCode}\nSIG: ${sig}`; }
             window.open(`https://api.whatsapp.com/send?phone=595991398215&text=${encodeURIComponent(msg)}`);
         }
     </script>
