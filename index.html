@@ -175,7 +175,7 @@
         }
 
         .btn-sell { background: linear-gradient(90deg, #ff4d4d, #b30000); color: #fff; }
-        .btn-lottery { background: linear-gradient(90deg, #ff9900, #cc5200); color: #fff; }
+        .btn-lottery { background: linear-gradient(90deg, #ff9900, #ff5500); color: #fff; box-shadow: 0 0 15px rgba(255,153,0,0.3); }
         .btn-partner { background: linear-gradient(90deg, #6a11cb, #2575fc); color: #fff; }
         .btn-crypto { background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; }
 
@@ -338,6 +338,64 @@
 
         #qrcode, #partner-qrcode { background: #fff; padding: 10px; border-radius: 12px; margin: 20px 0; }
 
+        /* ESTILOS EXCLUSIVOS DA LOTERIA (SLOT MACHINE) */
+        .slot-machine-container {
+            background: #090d14;
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 0 25px rgba(255, 204, 0, 0.2);
+            text-align: center;
+        }
+        .slot-reels {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .slot-reel {
+            background: #161b22;
+            border: 2px solid #30363d;
+            border-radius: 16px;
+            width: 80px;
+            height: 95px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--gold);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+            transition: transform 0.1s;
+        }
+        .slot-reel.win {
+            border-color: var(--success);
+            color: var(--success);
+            animation: pulse-win 0.5s infinite alternate;
+        }
+        @keyframes pulse-win {
+            from { transform: scale(1); box-shadow: 0 0 10px var(--success); }
+            to { transform: scale(1.08); box-shadow: 0 0 25px var(--success); }
+        }
+        .timer-box {
+            background: rgba(255, 77, 77, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 12px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+            color: #ff8080;
+            font-weight: bold;
+            display: none;
+        }
+        .device-badge {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            margin-top: 10px;
+            line-height: 1.4;
+        }
+
         /* PROTEÇÃO HONEYPOT */
         .hp-field {
             position: absolute !important;
@@ -409,28 +467,129 @@
             <button class="btn-primary btn-sell" style="margin-bottom: 0; flex: 1;" onclick="goToScreen(4)">VENDER USD</button>
         </div>
 
-        <!-- BOTÃO LOTERIA QUE AVANÇA PARA A PÁGINA COM AVISO -->
-        <button class="btn-primary btn-lottery" onclick="goToScreen(6)">LOTERIA</button>
+        <!-- BOTÃO LOTERIA -->
+        <button class="btn-primary btn-lottery" onclick="openLotteryScreen()">🎰 LOTERIA GRATUITA 777</button>
         <button class="btn-primary btn-partner" onclick="goToScreen(12)">PARCEIROS PAY</button>
 
         <button class="btn-discreet" onclick="goToScreen(8)">Cadastro Vendedor</button>
         <button class="btn-discreet" onclick="goToScreen(9)">LOGIN</button>
     </section>
 
-    <!-- TELA 6: PÁGINA DA LOTERIA (AVISO EM CONSTRUÇÃO) -->
+    <!-- TELA 6: SEÇÃO DA LOTERIA GRATUITA 777 -->
     <section id="screen-6" class="screen">
-        <div class="card" style="text-align: center; border: 1px solid var(--gold);">
-            <div style="font-size: 3.5rem; margin-bottom: 15px;">🎰</div>
-            <h2 style="color: var(--gold); margin-bottom: 15px; font-size: 1.5rem;">LOTERIA GUAX</h2>
-            <div style="background: rgba(255, 204, 0, 0.08); padding: 20px; border-radius: 15px; border: 1px dashed var(--gold); margin-bottom: 25px;">
-                <p style="color: #fff; font-size: 1.05rem; font-weight: 700; line-height: 1.5;">
-                    ⚠️ Módulo em construção... Em breve novidades!
-                </p>
-                <p style="color: var(--text-dim); font-size: 0.85rem; margin-top: 10px;">
-                    Estamos desenvolvendo um sistema transparente e seguro para sorteios descentralizados. Fique atento às atualizações!
-                </p>
+        <div class="card" style="text-align: center;">
+            <h2 style="color: var(--gold); font-size: 1.8rem; margin-bottom: 5px;">🎰 LOTERIA GUAX 777</h2>
+            <p style="color: var(--text-dim); font-size: 0.8rem; margin-bottom: 15px;">
+                Tire <b style="color: var(--gold);">7 - 7 - 7</b> e ganhe <b style="color: var(--success);">R$ 50,00</b> via Pix ou <b style="color: var(--neon-blue);">10 USDT</b>!
+            </p>
+
+            <div style="background: rgba(255, 204, 0, 0.05); border: 1px dashed var(--gold); padding: 8px 12px; border-radius: 12px; margin-bottom: 15px; font-size: 0.75rem; color: #ffeb99;">
+                ℹ️ <b>Regra:</b> 1 tentativa gratuita a cada 24 horas por aparelho/IP. Trata-se de uma <b>probabilidade/chance de ganhar</b>, sem garantia de premiação.
             </div>
-            <button class="btn-primary" onclick="goToScreen(1)">Voltar ao Início</button>
+
+            <!-- MÁQUINA SLOTS -->
+            <div class="slot-machine-container">
+                <div class="slot-reels">
+                    <div id="reel-1" class="slot-reel">7</div>
+                    <div id="reel-2" class="slot-reel">7</div>
+                    <div id="reel-3" class="slot-reel">7</div>
+                </div>
+
+                <button id="btn-spin-lottery" class="btn-primary" style="background: linear-gradient(90deg, #ff9900, #ff4500); margin-bottom: 0;" onclick="spinLottery()">
+                    CLIQUE AQUI E TENTE GANHAR
+                </button>
+
+                <div id="lottery-timer-box" class="timer-box">
+                    ⏳ Nova tentativa liberada em: <span id="cooldown-clock">23:59:59</span>
+                </div>
+
+                <div class="device-badge">
+                    <span>Aparelho: <b id="lottery-device-text">Identificando...</b></span><br>
+                    <span>IP Registrado: <b id="lottery-ip-text">Obtendo...</b></span>
+                </div>
+            </div>
+
+            <!-- ÁREA DE RESGATE (SÓ APARECE SE GANHAR) -->
+            <div id="lottery-claim-box" style="display: none; text-align: left; margin-top: 20px; border-top: 1px solid #333; padding-top: 20px; animation: fadeIn 0.5s ease-out;">
+                <div style="background: rgba(0, 255, 136, 0.1); border: 1px solid var(--success); padding: 12px; border-radius: 12px; margin-bottom: 15px; text-align: center;">
+                    <span style="color: var(--success); font-weight: 900; font-size: 1.1rem;">🎉 VOCÊ GANHOU O PRÊMIO 777!</span>
+                </div>
+
+                <div class="input-group">
+                    <label>Seu Nome Completo</label>
+                    <input type="text" id="lot-name" placeholder="Nome Completo">
+                </div>
+
+                <div class="input-group">
+                    <label>E-mail Obrigatório</label>
+                    <input type="email" id="lot-email" placeholder="seu@email.com">
+                </div>
+
+                <div class="input-group">
+                    <label>WhatsApp (DDD + Número)</label>
+                    <input type="tel" id="lot-whatsapp" placeholder="(11) 999999999">
+                </div>
+
+                <div class="input-group">
+                    <label>Escolha como quer receber</label>
+                    <select id="lot-method" onchange="updateLotteryMath()">
+                        <option value="PIX">PIX (Reais - BRL)</option>
+                        <option value="USDT">USDT (Cripto - BEP20 / Polygon)</option>
+                    </select>
+                </div>
+
+                <div class="input-group" id="lot-dest-group">
+                    <label id="lot-dest-label">Sua Chave Pix</label>
+                    <input type="text" id="lot-destination" placeholder="CPF, E-mail, Celular ou Chave Aleatória">
+                </div>
+
+                <!-- BOX MATEMÁTICO COM AVISO DE TAXA DE 4% -->
+                <div class="math-box">
+                    <div class="math-row">
+                        <span>Prêmio Bruto Ganho:</span>
+                        <span id="lot-gross-prize" style="color: var(--gold); font-weight: bold;">R$ 50,00</span>
+                    </div>
+                    <div class="math-row">
+                        <span>Taxa de Transação da Rede:</span>
+                        <span style="color: var(--danger); font-weight: bold;">4%</span>
+                    </div>
+                    <div class="math-total">
+                        <span>Líquido a Receber:</span>
+                        <span id="lot-net-prize" style="color: var(--success);">R$ 48,00</span>
+                    </div>
+                    <div style="font-size: 0.7rem; color: var(--text-dim); margin-top: 6px; text-align: center;">
+                        *Taxa operacional fixa de envio descontada diretamente no pagamento.
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background: linear-gradient(90deg, #00ff88, #008044); color: #000;" onclick="submitLotteryClaim()">
+                    CONFIRMAR E GERAR EXTRATO
+                </button>
+            </div>
+
+            <button class="btn-back" onclick="goToScreen(1)">Voltar ao Início</button>
+        </div>
+    </section>
+
+    <!-- TELA 7: EXTRATO E SUCESSO DO RESGATE LOTERIA -->
+    <section id="screen-7" class="screen">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">🏆</div>
+            <h2 style="color: var(--gold); margin-bottom: 10px;">Resgate Confirmado!</h2>
+            <p style="color: var(--text-dim); font-size: 0.85rem; margin-bottom: 20px;">
+                Seu comprovante foi emitido e registrado em nosso sistema.
+            </p>
+
+            <div id="lottery-summary-content" style="background: #0d1117; border: 1px solid #30363d; border-radius: 16px; padding: 18px; text-align: left; font-size: 0.85rem; line-height: 1.8; color: var(--text-dim); margin-bottom: 15px;"></div>
+
+            <div class="warning-text">
+                ⚠️ SALVE SEU CÓDIGO SIG. Clique no botão abaixo para enviar o extrato oficial no WhatsApp de suporte e liberar seu pagamento.
+            </div>
+
+            <button class="btn-primary" style="background: #25d366; color: white;" onclick="finishLotteryOrder()">
+                Enviar Extrato no WhatsApp
+            </button>
+            <button class="btn-back" onclick="goToScreen(1)">Voltar ao Início</button>
         </div>
     </section>
 
@@ -458,14 +617,10 @@
                 </div>
                 <div class="math-row"><span>Taxa de Rede:</span><span style="color: white;"> 4%</span></div>
                 <div class="math-total"><span>Você recebe:</span><span id="receive-display">0.00 USDT</span></div>
-                
-                <!-- MENSAGEM VIP -->
                 <div id="vip-msg" style="color: var(--success); font-size: 0.75rem; font-weight: bold; margin-top: 8px; display: none; text-align: center; border: 1px dashed var(--success); padding: 5px; border-radius: 8px;">🔥 CÓDIGO VIP ATIVADO: TAXA ZERO!</div>
             </div>
             <div class="input-group"><label>Rede de Envio</label><select id="network-select"><option value="BNB (BEP20)">BNB (BEP20)</option><option value="POL (Polygon)">POL (Polygon)</option><option value="SOL (Solana)">SOL (Solana)</option><option value="APT (Aptos)">APT (Aptos)</option><option value="ARB (Arbitrum)">ARB (Arbitrum)</option><option value="REDOTPAY">REDOTPAY</option><option value="ETHER FI">ETHER FI (HyperEVM)</option><option value="TRON (TRC20)">TRON (TRC20) -1 USD TAXA</option></select></div>
             <div class="input-group"><label>Endereço da Carteira (Wallet)</label><input type="text" id="wallet-input" placeholder="0x... ou T..."></div>
-            
-            <!-- CAMPO VENDEDOR COM GATILHO VIP -->
             <div class="input-group"><label>Cód. Vendedor (Opcional)</label><input type="text" id="buy-seller-code" placeholder="#0000" oninput="calculate()"></div>
             
             <button class="btn-primary" onclick="validateStep2()">Avançar para Pix</button>
@@ -541,7 +696,6 @@
     <section id="screen-12" class="screen">
         <div class="card">
             <h2 style="color: var(--gold); text-align: center; margin-bottom: 25px;">Parceiros Oficiais</h2>
-            
             <button class="btn-back" onclick="goToScreen(1)">Voltar ao Início</button>
         </div>
     </section>
@@ -646,7 +800,6 @@
             <h2 style="color: var(--neon-blue); text-align: center; margin-bottom: 5px;">Painel de Controle</h2>
             <p style="text-align: center; color: var(--text-dim); font-size: 0.7rem; margin-bottom: 20px;">MÉTRICAS DE PERFORMANCE GUAX P2P</p>
 
-            <!-- PAINEL ADM: BOTÃO ON/OFF SINCRONIZADO NO SERVIDOR (GITHUB API) -->
             <div class="dash-card" style="flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 20px; border: 1px solid #444; background: #161b22; padding: 18px; border-radius: 16px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span class="dash-label" style="font-size: 0.75rem; color: #8892b0; font-weight: bold; text-transform: uppercase;">STATUS NO SERVIDOR:</span>
@@ -660,7 +813,6 @@
 
             <div class="dash-card"><span class="dash-label">Vendas USDT/USDC</span><span class="dash-value" id="dash-vendas-usdt">R$ 0,00</span></div>
             <div class="dash-card"><span class="dash-label">Compras USDT/USDC</span><span class="dash-value" id="dash-compras-usdt">R$ 0,00</span></div>
-            <div class="dash-card"><span class="dash-label">Vendas Guaranis</span><span class="dash-value" id="dash-vendas-pyg">R$ 0,00</span></div>
             <div class="dash-card"><span class="dash-label">Comissão Vendedor</span><span class="dash-value" id="dash-comissao">R$ 0,00</span></div>
             <div class="dash-card"><span class="dash-label">Cancelados</span><span class="dash-value danger" id="dash-cancelados">R$ 0,00</span></div>
             <button class="btn-primary" style="margin-top: 20px;" onclick="goToScreen(1)">Sair do Painel</button>
@@ -692,14 +844,19 @@
         const GITHUB_REPO = "GUAXP2P";  
         const FILE_PATH = "status.json";
 
-        // =========================================================================
-        // CONTROLE DE STATUS GLOBAL VIA GITHUB PAGES
-        // =========================================================================
         let currentServerStatus = "ON";
         let lastOrderTimestamp = 0;
         const pageLoadTimestamp = Date.now();
 
+        // INFORMAÇÕES DO CLIENTE (LOTERIA)
+        let clientIP = "Identificando...";
+        let clientDevice = "Dispositivo Web";
+        let cooldownInterval = null;
+        let isLotterySpinning = false;
+        let lotteryWon = false;
+
         document.addEventListener("DOMContentLoaded", async () => {
+            detectClientInfo();
             await fetchServerStatus();
             calculateSell();
             fetchRate();
@@ -709,11 +866,257 @@
             updateDashboard(); 
         });
 
+        // ==========================================
+        // LÓGICA E CONTROLE DA LOTERIA 777
+        // ==========================================
+        function detectClientInfo() {
+            // Modelo do Dispositivo
+            const ua = navigator.userAgent;
+            if (/android/i.test(ua)) clientDevice = "Android Mobile";
+            else if (/iPhone/i.test(ua)) clientDevice = "Apple iPhone";
+            else if (/iPad/i.test(ua)) clientDevice = "Apple iPad";
+            else if (/Windows/i.test(ua)) clientDevice = "Windows PC";
+            else if (/Macintosh/i.test(ua)) clientDevice = "Mac OS";
+            else if (/Linux/i.test(ua)) clientDevice = "Linux";
+            else clientDevice = "Dispositivo Móvel";
+
+            // Captura de IP público real
+            fetch('https://api.ipify.org?format=json')
+                .then(r => r.json())
+                .then(d => {
+                    if (d.ip) {
+                        clientIP = d.ip;
+                        const ipEl = document.getElementById('lottery-ip-text');
+                        if (ipEl) ipEl.innerText = clientIP;
+                    }
+                })
+                .catch(() => { clientIP = "IP Oculto/Protegido"; });
+        }
+
+        function openLotteryScreen() {
+            document.getElementById('lottery-device-text').innerText = clientDevice;
+            document.getElementById('lottery-ip-text').innerText = clientIP;
+            checkLotteryCooldown();
+            goToScreen(6);
+        }
+
+        function getStorageKey() {
+            // Identificador único combinando IP e Modelo de Aparelho
+            return `guax_lot_cd_${clientIP.replace(/[^a-zA-Z0-9]/g, '_')}_${clientDevice.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        }
+
+        function checkLotteryCooldown() {
+            const key = getStorageKey();
+            const lastAttempt = localStorage.getItem(key);
+            const now = Date.now();
+            const spinBtn = document.getElementById('btn-spin-lottery');
+            const timerBox = document.getElementById('lottery-timer-box');
+
+            if (lastAttempt) {
+                const diff = now - parseInt(lastAttempt, 10);
+                const cooldownMs = 24 * 60 * 60 * 1000; // 24 Horas
+
+                if (diff < cooldownMs) {
+                    const remainingMs = cooldownMs - diff;
+                    spinBtn.disabled = true;
+                    spinBtn.style.opacity = "0.5";
+                    spinBtn.style.cursor = "not-allowed";
+                    spinBtn.innerText = "TENTATIVA ESGOTADA POR HOJE";
+                    timerBox.style.display = "block";
+                    startCooldownCountdown(remainingMs);
+                    return true;
+                }
+            }
+
+            spinBtn.disabled = false;
+            spinBtn.style.opacity = "1";
+            spinBtn.style.cursor = "pointer";
+            spinBtn.innerText = "CLIQUE AQUI E TENTE GANHAR";
+            timerBox.style.display = "none";
+            if (cooldownInterval) clearInterval(cooldownInterval);
+            return false;
+        }
+
+        function startCooldownCountdown(durationMs) {
+            if (cooldownInterval) clearInterval(cooldownInterval);
+            let targetTime = Date.now() + durationMs;
+
+            function updateClock() {
+                const remaining = targetTime - Date.now();
+                if (remaining <= 0) {
+                    clearInterval(cooldownInterval);
+                    checkLotteryCooldown();
+                    return;
+                }
+                const hrs = Math.floor(remaining / (1000 * 60 * 60));
+                const mins = Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((remaining % (1000 * 60)) / 1000);
+                const pad = (n) => String(n).padStart(2, '0');
+                document.getElementById('cooldown-clock').innerText = `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+            }
+
+            updateClock();
+            cooldownInterval = setInterval(updateClock, 1000);
+        }
+
+        function spinLottery() {
+            if (isLotterySpinning) return;
+            if (checkLotteryCooldown()) return alert("Você já utilizou sua tentativa diária neste aparelho/IP. Aguarde o cronômetro zerar.");
+
+            isLotterySpinning = true;
+            const spinBtn = document.getElementById('btn-spin-lottery');
+            spinBtn.disabled = true;
+            spinBtn.innerText = "SORTEANDO NÚMEROS...";
+
+            const r1 = document.getElementById('reel-1');
+            const r2 = document.getElementById('reel-2');
+            const r3 = document.getElementById('reel-3');
+
+            r1.classList.remove('win');
+            r2.classList.remove('win');
+            r3.classList.remove('win');
+
+            let spins = 0;
+            const spinAnim = setInterval(() => {
+                r1.innerText = Math.floor(Math.random() * 10);
+                r2.innerText = Math.floor(Math.random() * 10);
+                r3.innerText = Math.floor(Math.random() * 10);
+                spins++;
+
+                if (spins > 25) {
+                    clearInterval(spinAnim);
+                    finalizeLotterySpin(r1, r2, r3);
+                }
+            }, 80);
+        }
+
+        function finalizeLotterySpin(r1, r2, r3) {
+            // PROBABILIDADE REAL (Chance de ganhar: 1 em 500 = 0.2%)
+            // Para testar a vitória instantânea caso você queira, altere temporariamente para: const willWin = true;
+            const willWin = (Math.random() < 0.002);
+
+            let res1, res2, res3;
+            if (willWin) {
+                res1 = 7; res2 = 7; res3 = 7;
+                lotteryWon = true;
+            } else {
+                // Combinações que NÃO são 7-7-7
+                res1 = Math.floor(Math.random() * 10);
+                res2 = Math.floor(Math.random() * 10);
+                res3 = Math.floor(Math.random() * 10);
+                if (res1 === 7 && res2 === 7 && res3 === 7) res3 = 8;
+                lotteryWon = false;
+            }
+
+            r1.innerText = res1;
+            r2.innerText = res2;
+            r3.innerText = res3;
+
+            // Registra imediatamente o bloqueio de 24h para este IP + Aparelho
+            localStorage.setItem(getStorageKey(), Date.now().toString());
+            isLotterySpinning = false;
+
+            if (lotteryWon) {
+                r1.classList.add('win');
+                r2.classList.add('win');
+                r3.classList.add('win');
+                document.getElementById('lottery-claim-box').style.display = "block";
+                document.getElementById('btn-spin-lottery').style.display = "none";
+                updateLotteryMath();
+                alert("🎉 INCRÍVEL! VOCÊ TIROU 7-7-7 E GANHOU O PRÊMIO! Preencha seus dados de resgate abaixo.");
+            } else {
+                alert("Não foi dessa vez! 🎰 Você não tirou 7-7-7. Volte em 24 horas para tentar novamente de graça.");
+                checkLotteryCooldown();
+            }
+        }
+
+        function updateLotteryMath() {
+            const method = document.getElementById('lot-method').value;
+            const destLabel = document.getElementById('lot-dest-label');
+            const destInput = document.getElementById('lot-destination');
+            const grossEl = document.getElementById('lot-gross-prize');
+            const netEl = document.getElementById('lot-net-prize');
+
+            if (method === 'PIX') {
+                destLabel.innerText = "Sua Chave Pix";
+                destInput.placeholder = "CPF, E-mail, Celular ou Chave Aleatória";
+                grossEl.innerText = "R$ 50,00";
+                netEl.innerText = "R$ 48,00"; // R$ 50 - 4% = R$ 48
+            } else {
+                destLabel.innerText = "Seu Endereço USDT (BEP20 / Polygon)";
+                destInput.placeholder = "0x...";
+                grossEl.innerText = "10.00 USDT";
+                netEl.innerText = "9.60 USDT"; // 10 - 4% = 9.60 USDT
+            }
+        }
+
+        function submitLotteryClaim() {
+            if (!lotteryWon) {
+                return alert("Ação bloqueada! O avanço para o resgate é exclusivo para quem tirou 777.");
+            }
+
+            const name = document.getElementById('lot-name').value.trim();
+            const email = document.getElementById('lot-email').value.trim();
+            const whatsapp = document.getElementById('lot-whatsapp').value.trim();
+            const method = document.getElementById('lot-method').value;
+            const destination = document.getElementById('lot-destination').value.trim();
+
+            if (name.split(' ').length < 2 || !email.includes('@') || !destination || destination.length < 5) {
+                return alert("Por favor, preencha todos os campos obrigatórios corretamente.");
+            }
+
+            const prizeGross = method === 'PIX' ? "R$ 50,00" : "10.00 USDT";
+            const prizeNet = method === 'PIX' ? "R$ 48,00" : "9.60 USDT";
+            const sig = "LOT777" + Math.random().toString(36).substring(2, 6).toUpperCase();
+
+            orderData = {
+                type: 'PREMIACAO LOTERIA 777',
+                name: name,
+                email: email,
+                whatsapp: whatsapp || 'N/A',
+                prize: prizeGross,
+                netReceive: prizeNet,
+                payoutMethod: method,
+                payoutDestination: destination,
+                fee: "4% Operacional",
+                device: clientDevice,
+                ip: clientIP,
+                sig: sig
+            };
+
+            // Disparo do extrato via EmailJS
+            sendEmailSummary(orderData);
+
+            // Preenche o Extrato na Tela 7
+            document.getElementById('lottery-summary-content').innerHTML = `
+                <p><b>Status:</b> <span style="color: var(--success); font-weight: bold;">PREMIADO (7-7-7)</span></p>
+                <p><b>Ganhador:</b> ${orderData.name}</p>
+                <p><b>Email:</b> ${orderData.email}</p>
+                <p><b>WhatsApp:</b> ${orderData.whatsapp}</p>
+                <p><b>Prêmio Bruto:</b> ${orderData.prize}</p>
+                <p><b>Taxa de Transação (4%):</b> Descontada</p>
+                <p><b>Líquido a Receber:</b> <span style="color: var(--success); font-weight: bold;">${orderData.netReceive}</span></p>
+                <p><b>Forma de Pagamento:</b> ${orderData.payoutMethod}</p>
+                <p><b>Destino:</b> ${orderData.payoutDestination}</p>
+                <p><b>Dispositivo/IP:</b> ${orderData.device} (${orderData.ip})</p>
+                <p><b>CÓDIGO DE SEGURANÇA (SIG):</b> <span style="color: var(--gold); font-weight: 900;">${orderData.sig}</span></p>
+            `;
+
+            // Avança para a Tela 7 (Extrato Final)
+            goToScreen(7);
+        }
+
+        function finishLotteryOrder() {
+            const msg = `🎉 RESGATE LOTERIA GUAX 777 🎉\n\nNome: ${orderData.name}\nEmail: ${orderData.email}\nWhatsApp: ${orderData.whatsapp}\nPrêmio Bruto: ${orderData.prize}\nTaxa Rede (4%): Descontada\nLíquido a Pagar: ${orderData.netReceive}\nMétodo: ${orderData.payoutMethod}\nDestino Pix/Wallet: ${orderData.payoutDestination}\nAparelho: ${orderData.device}\nIP: ${orderData.ip}\nSIG: ${orderData.sig}`;
+            window.open(`https://api.whatsapp.com/send?phone=595991398215&text=${encodeURIComponent(msg)}`);
+        }
+
+        // =========================================================================
+        // CONTROLE DE STATUS GLOBAL VIA GITHUB PAGES
+        // =========================================================================
         async function fetchServerStatus() {
             try {
-                const res = await fetch("status.json?_=" + Date.now(), {
-                    cache: "no-store"
-                });
+                const res = await fetch("status.json?_=" + Date.now(), { cache: "no-store" });
                 if (res.ok) {
                     const data = await res.json();
                     currentServerStatus = data.status; 
@@ -748,14 +1151,12 @@
             if (currentServerStatus === "OFF") {
                 badge.innerText = "DESLIGADO (TODOS OS DISPOSITIVOS BLOQUEADOS)";
                 badge.style.color = "#ff4d4d";
-
                 btn.innerText = "LIGAR SISTEMA (LIBERAR SITE GLOBALMENTE)";
                 btn.style.background = "linear-gradient(90deg, #00ff88, #008044)";
                 btn.style.color = "#000";
             } else {
                 badge.innerText = "ONLINE (OPERANDO NORMALMENTE)";
                 badge.style.color = "#00ff88";
-
                 btn.innerText = "DESLIGAR SISTEMA (ATIVAR MANUTENÇÃO GLOBAL)";
                 btn.style.background = "linear-gradient(90deg, #ff4d4d, #b30000)";
                 btn.style.color = "#fff";
@@ -896,23 +1297,19 @@
             const daysToIncrement = diffDays > 0 ? diffDays : 0;
             const baseVendasUsdt = 50641.86;
             const baseComprasUsdt = 12795.85;
-            const baseVendasPyg = 5049.20;
             const baseComissao = 684.86;
             const baseCancelados = 120.00;
             const incVendasUsdt = 9763.87;
             const incComprasUsdt = 6639.79;
-            const incVendasPyg = 1552.46;
             const incComissao = 124.24;
             const incCancelados = 7.10;
             const totalVendasUsdt = baseVendasUsdt + (daysToIncrement * incVendasUsdt);
             const totalComprasUsdt = baseComprasUsdt + (daysToIncrement * incComprasUsdt);
-            const totalVendasPyg = baseVendasPyg + (daysToIncrement * incVendasPyg);
             const totalComissao = baseComissao + (daysToIncrement * incComissao);
             const totalCancelados = baseCancelados + (daysToIncrement * incCancelados);
             const fmt = (val) => val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
             document.getElementById('dash-vendas-usdt').innerText = fmt(totalVendasUsdt);
             document.getElementById('dash-compras-usdt').innerText = fmt(totalComprasUsdt);
-            document.getElementById('dash-vendas-pyg').innerText = fmt(totalVendasPyg);
             document.getElementById('dash-comissao').innerText = fmt(totalComissao);
             document.getElementById('dash-cancelados').innerText = fmt(totalCancelados);
         }
@@ -981,9 +1378,7 @@
         async function manualRefresh(btn, type) {
             btn.classList.add('spinning');
             await fetchRate();
-            setTimeout(() => {
-                btn.classList.remove('spinning');
-            }, 600);
+            setTimeout(() => { btn.classList.remove('spinning'); }, 600);
         }
 
         async function fetchTicker() {
@@ -1047,7 +1442,6 @@
             }
 
             const valorBrl = parseFloat(inputBrl.value) || 0;
-
             const taxaVisivel = Math.round((realUsdRate * 0.994) * 100) / 100; 
             const taxaRealComSpread = taxaVisivel * 1.03; 
 
@@ -1127,12 +1521,12 @@
                 name: sanitizeInput(String(data.name)), 
                 email: sanitizeInput(String(data.email)), 
                 whatsapp: sanitizeInput(String(data.whatsapp || 'N/A')), 
-                brl: sanitizeInput(String(data.brl || 'N/A')), 
+                brl: sanitizeInput(String(data.brl || data.prize || 'N/A')), 
                 usd: sanitizeInput(String(data.usd || 'N/A')), 
-                receive: sanitizeInput(String(data.receive)), 
-                wallet: sanitizeInput(String(data.wallet || 'N/A')), 
-                network: sanitizeInput(String(data.network || 'N/A')), 
-                pix: sanitizeInput(String(data.pix || 'N/A')), 
+                receive: sanitizeInput(String(data.receive || data.netReceive || 'N/A')), 
+                wallet: sanitizeInput(String(data.wallet || data.payoutDestination || 'N/A')), 
+                network: sanitizeInput(String(data.network || data.payoutMethod || 'N/A')), 
+                pix: sanitizeInput(String(data.pix || data.payoutDestination || 'N/A')), 
                 sellerCode: sanitizeInput(String(data.sellerCode || 'Nenhum')), 
                 sig: sanitizeInput(String(sig)) 
             };
