@@ -118,6 +118,42 @@
 
         .screen.active { display: flex; }
 
+        /* ABA MINING FULLSCREEN ISOLADA */
+        #screen-mining {
+            max-width: 100%;
+            padding: 0;
+            margin: 0;
+            min-height: calc(100vh - 60px);
+        }
+        .mining-topbar {
+            width: 100%;
+            background: #0b0f14;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .mining-back-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            padding: 6px 14px;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .mining-back-btn:hover { color: #ffcc00; border-color: #ffcc00; }
+        #mining-frame {
+            width: 100%;
+            height: calc(100vh - 108px);
+            border: none;
+            display: block;
+            background: #0b0f14;
+        }
+
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
@@ -176,6 +212,7 @@
 
         .btn-sell { background: linear-gradient(90deg, #ff4d4d, #b30000); color: #fff; }
         .btn-lottery { background: linear-gradient(90deg, #ff9900, #ff5500); color: #fff; box-shadow: 0 0 15px rgba(255,153,0,0.3); }
+        .btn-mining { background: linear-gradient(90deg, #10b981, #059669); color: #05070a; box-shadow: 0 0 15px rgba(16,185,129,0.3); }
         .btn-partner { background: linear-gradient(90deg, #6a11cb, #2575fc); color: #fff; }
         .btn-crypto { background: linear-gradient(90deg, #00c6ff, #0072ff); color: #fff; }
 
@@ -469,11 +506,2663 @@
 
         <!-- BOTÃO LOTERIA -->
         <button class="btn-primary btn-lottery" onclick="openLotteryScreen()">🎰 LOTERIA GRATUITA 777</button>
+
+        <!-- BOTÃO MINING -->
+        <button class="btn-primary btn-mining" onclick="openMiningScreen()">⛏️ MINING</button>
     
 
         <button class="btn-discreet" onclick="goToScreen(8)">Cadastro Vendedor</button>
         <button class="btn-discreet" onclick="goToScreen(9)">LOGIN</button>
     </section>
+
+    <!-- NOVA ABA: MINING (CONTEÚDO ISOLADO VIA IFRAME + TEMPLATE) -->
+    <section id="screen-mining" class="screen">
+        <div class="mining-topbar">
+            <span style="font-size: 0.75rem; font-weight: 800; color: #10b981; letter-spacing: 1px;">MINING • INVESTIMENTO</span>
+            <button type="button" class="mining-back-btn" onclick="goToScreen(1)">← Voltar para GUAX</button>
+        </div>
+        <iframe id="mining-frame" title="MINING"></iframe>
+    </section>
+
+    <!-- =========================================================================
+         COLE TODO O CÓDIGO DO PROJETO NOVO DE INVESTIMENTO DENTRO DA TAG <template> ABAIXO
+         ========================================================================= -->
+    <template id="mining-code">
+        
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultChain • Mineração de BTC &amp; DeFi</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Fonte Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            void: '#0B0F14',
+            surface: '#111827',
+            surfaceLight: '#1A2232',
+            emeraldGlow: '#10B981',
+            goldGlow: '#F59E0B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0B0F14;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .tech-grid {
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(245, 158, 11, 0.04) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.06); }
+    }
+    .glow-orb {
+      animation: pulseGlow 8s ease-in-out infinite;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0B0F14; }
+    ::-webkit-scrollbar-thumb { background: #1F2937; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1F2937;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #10B981;
+      border: 3px solid #0B0F14;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #10B981;
+      border: 3px solid #0B0F14;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.7);
+      cursor: pointer;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#0B0F14] text-slate-100 antialiased">
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[130] w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- ===================================================================== -->
+  <!-- ÁREA 1: FRONT PÚBLICO (LANDING + LOGIN + SOLICITAÇÃO DE CONVITE)      -->
+  <!-- ===================================================================== -->
+  <section id="view-front" class="relative min-h-screen tech-grid flex flex-col justify-between overflow-hidden">
+    <!-- Orbs de brilho sutil -->
+    <div class="pointer-events-none fixed -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl glow-orb"></div>
+    <div class="pointer-events-none fixed top-1/3 -right-32 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl glow-orb" style="animation-delay: 2.5s;"></div>
+    <div class="pointer-events-none fixed -bottom-32 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl glow-orb" style="animation-delay: 4.5s;"></div>
+
+    <!-- Header Institucional -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-amber-500 p-[1.5px] shadow-lg shadow-emerald-500/20">
+          <div class="w-full h-full rounded-[10px] bg-[#0B0F14] flex items-center justify-center">
+            <svg class="w-5 h-5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v10l9 5 9-5V7l-9-5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 22V12M21 7l-9 5-9-5" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <span class="font-extrabold tracking-tight text-lg text-white">Vault<span class="text-emerald-400">Chain</span></span>
+          <p class="text-[10px] uppercase tracking-[0.2em] text-amber-400/90 font-semibold -mt-0.5">BTC Mining &amp; DeFi Protocol</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 rounded-full bg-[#111827]/90 border border-emerald-500/30 px-3 py-1.5 text-xs font-medium text-emerald-300 backdrop-blur">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span>Operação Ativa • USD</span>
+      </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 flex flex-col justify-center pb-24 sm:pb-14">
+      <div class="text-center max-w-3xl mx-auto mb-8">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-4">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+            <rect x="9" y="9" width="6" height="6" />
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+          </svg>
+          Protocolo Privado &amp; Institucional
+        </div>
+        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight">
+          MINERAÇÃO DE <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-yellow-300">BTC</span> &amp; <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">DEFI</span> PROTOCOL E EMPRÉSTIMOS COLATERALIZADOS
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto">
+          Gestão exclusiva de liquidez em Dólar Americano (USD $), combinando infraestrutura ASIC de mineração e pools descentralizados sobrecolateralizados.
+        </p>
+      </div>
+
+      <!-- 3 Contadores Globais em USD -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+        <!-- Contador 1 -->
+        <div class="rounded-2xl bg-[#111827]/95 border border-slate-800 hover:border-emerald-500/40 transition-colors p-5 backdrop-blur-md shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Travado em USD</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0110 0v4" />
+              </svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-white tabular-nums tracking-tight">
+            $ 6,811,472.22
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            TVL • Capital alocado nos pools ativos
+          </p>
+        </div>
+
+        <!-- Contador 2 (Incremento automático em tempo real) -->
+        <div class="rounded-2xl bg-gradient-to-br from-[#111827] to-[#0D211D] border border-emerald-500/40 p-5 backdrop-blur-md shadow-xl shadow-emerald-500/10">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Rendimento USD</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </span>
+          </div>
+          <div id="global-yield-counter" class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tabular-nums tracking-tight">
+            $ 9,808,519.92
+          </div>
+          <p class="text-[11px] text-emerald-300/80 mt-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            Atualização contínua em tempo real
+          </p>
+        </div>
+
+        <!-- Contador 3 -->
+        <div class="rounded-2xl bg-[#111827]/95 border border-slate-800 hover:border-amber-500/40 transition-colors p-5 backdrop-blur-md shadow-xl">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Valor Repassado ao Investidor</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 tabular-nums tracking-tight">
+            $ 4,904,259.96
+          </div>
+          <p class="text-[11px] text-amber-400/80 mt-1.5 flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            Distribuições liquidadas aos investidores
+          </p>
+        </div>
+      </div>
+
+      <!-- Área de Login & Solicitação de Convite -->
+      <div class="max-w-4xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-5 items-stretch">
+        <!-- Login -->
+        <div class="rounded-3xl bg-[#111827]/95 border border-slate-800 p-6 sm:p-7 backdrop-blur-xl shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-white">Acesso Restrito</h2>
+                <p class="text-xs text-slate-400">Insira suas credenciais para acessar sua conta USD</p>
+              </div>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+              <div>
+                <label for="login-user" class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Usuário</label>
+                <input
+                  id="login-user"
+                  type="text"
+                  autocomplete="username"
+                  placeholder="Digite seu usuário"
+                  class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 text-sm text-white outline-none transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="login-pass" class="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Senha</label>
+                <input
+                  id="login-pass"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="••••••••"
+                  class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 px-4 py-3 text-sm text-white outline-none transition"
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-[#0B0F14] font-extrabold py-3.5 text-sm shadow-lg shadow-emerald-500/25 transition transform active:scale-[0.99] cursor-pointer"
+              >
+                Entrar na Plataforma
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+            <span>Ambiente criptografado ponta a ponta</span>
+            <span class="text-emerald-400 font-semibold">USD ($)</span>
+          </div>
+        </div>
+
+        <!-- Solicitação de Convite -->
+        <div class="rounded-3xl bg-[#111827]/95 border border-slate-800 p-6 sm:p-7 backdrop-blur-xl shadow-2xl flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+              </div>
+              <div>
+                <h2 class="text-lg font-bold text-white">Solicitação de Convite</h2>
+                <p class="text-xs text-slate-400">Envie seus dados para avaliação cadastral</p>
+              </div>
+            </div>
+
+            <!-- AVISO GRANDE E DESTACADO -->
+            <div class="rounded-2xl bg-amber-500/10 border-2 border-amber-500/75 p-4 mb-5 shadow-lg shadow-amber-500/10">
+              <div class="flex items-start gap-3">
+                <div class="shrink-0 w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 mt-0.5">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs sm:text-sm font-black uppercase tracking-wide text-amber-400 mb-1">AVISO IMPORTANTE</p>
+                  <p class="text-xs sm:text-[13px] font-semibold leading-relaxed text-amber-100">
+                    O convite é dado apenas por clientes ou pela ADMINISTRAÇÃO da plataforma. Uma análise será feita, pois já atingimos o número máximo de clientes para a plataforma.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form id="invite-form" class="space-y-3">
+              <div>
+                <label for="invite-name" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Nome Completo *</label>
+                <input
+                  id="invite-name"
+                  type="text"
+                  placeholder="Seu nome completo"
+                  class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-2.5 text-sm text-white outline-none transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="invite-contact" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">WhatsApp ou E-mail *</label>
+                <input
+                  id="invite-contact"
+                  type="text"
+                  placeholder="(00) 00000-0000 ou seu@email.com"
+                  class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-2.5 text-sm text-white outline-none transition"
+                  required
+                />
+              </div>
+
+              <div>
+                <label for="invite-code" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Código de Indicação (Opcional)</label>
+                <input
+                  id="invite-code"
+                  type="text"
+                  placeholder="EX: VC-XXXX (se possuir)"
+                  class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 px-4 py-2.5 text-sm text-white uppercase tracking-wider outline-none transition"
+                />
+              </div>
+
+              <button
+                type="submit"
+                class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B0F14] font-extrabold py-3.5 text-sm shadow-lg shadow-amber-500/20 transition transform active:scale-[0.99] cursor-pointer"
+              >
+                Solicitar Análise de Convite
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Rodapé Front -->
+    <footer class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-[11px] text-slate-500">
+      VaultChain Protocol • Todos os valores apresentados em Dólar Americano (USD $).
+    </footer>
+
+    <!-- Botão Flutuante WhatsApp SUPORTE -->
+    <a
+      href="https://wa.me/595991398215?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20sobre%20a%20plataforma%20VaultChain."
+      target="_blank"
+      rel="noopener noreferrer"
+      class="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2.5 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14] font-extrabold px-4 py-3 shadow-2xl shadow-emerald-500/35 transition transform hover:scale-105 active:scale-95"
+      aria-label="Suporte via WhatsApp"
+    >
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.453 3.484 1.313 5l-1.375 5.031 5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.609.172.313.781 1.297 1.688 2.109 1.156 1.031 2.141 1.359 2.453 1.516.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.266.688-.156.281.109 1.781.844 2.094 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+      </svg>
+      <span class="text-xs sm:text-sm tracking-wide">SUPORTE</span>
+    </a>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ÁREA 2: PAINEL DE ADMINISTRADOR (ADM)                                 -->
+  <!-- ===================================================================== -->
+  <section id="view-admin" class="hidden min-h-screen bg-[#0B0F14] tech-grid pb-16">
+    <!-- Topbar ADM -->
+    <header class="sticky top-0 z-40 bg-[#111827]/95 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-8 py-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold text-white leading-tight">Painel Administrativo • VaultChain</h1>
+            <p class="text-xs text-slate-400">Gestão de Clientes, Parcelas Históricas, Convites e Telemetria IP</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="inline-flex items-center gap-2 rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2 text-xs font-bold">
+            <span class="text-slate-400">Notificações não lidas:</span>
+            <span id="adm-unread-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-[#0B0F14] font-black tabular-nums">0</span>
+          </div>
+          <button
+            type="button"
+            id="btn-adm-logout"
+            class="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 px-4 py-2 text-xs font-bold text-rose-400 transition cursor-pointer"
+          >
+            Sair (ADM)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 space-y-8">
+      <!-- Resumo Rápido ADM -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Clientes Cadastrados</p>
+          <p id="adm-stat-clients" class="text-2xl font-black text-white tabular-nums mt-1">0</p>
+        </div>
+        <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Capital Travado (Clientes)</p>
+          <p id="adm-stat-locked" class="text-2xl font-black text-emerald-400 tabular-nums mt-1">$0.00</p>
+        </div>
+        <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Rendimento Pago (Clientes)</p>
+          <p id="adm-stat-paid" class="text-2xl font-black text-amber-400 tabular-nums mt-1">$0.00</p>
+        </div>
+        <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Registros de Logs</p>
+          <p id="adm-stat-logs" class="text-2xl font-black text-slate-100 tabular-nums mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Bloco 1: Logs e Notificações em Tempo Real -->
+      <section class="rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              Logs de Acessos e Solicitações de Convite
+            </h2>
+            <p class="text-xs text-slate-400">Captura automática de IP, geolocalização aproximada e data/hora exata</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="btn-adm-mark-read"
+              class="rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-3.5 py-2 text-xs font-bold text-emerald-400 transition cursor-pointer"
+            >
+              Marcar Todas como Lidas
+            </button>
+            <button
+              type="button"
+              id="btn-adm-clear-logs"
+              class="rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 px-3.5 py-2 text-xs font-bold text-slate-300 hover:text-rose-400 transition cursor-pointer"
+            >
+              Limpar Logs
+            </button>
+          </div>
+        </div>
+
+        <div id="adm-logs-container" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- Bloco 2: CRUD de Clientes -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Formulário Adicionar / Editar Cliente -->
+        <section class="lg:col-span-5 rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-2xl">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="adm-form-title" class="text-base sm:text-lg font-bold text-white">Adicionar Novo Cliente</h2>
+            <button
+              type="button"
+              id="btn-adm-cancel-edit"
+              class="hidden text-xs font-semibold text-amber-400 hover:underline cursor-pointer"
+            >
+              Cancelar Edição
+            </button>
+          </div>
+
+          <form id="adm-user-form" class="space-y-3.5">
+            <input type="hidden" id="adm-edit-id" value="" />
+
+            <div>
+              <label for="adm-name" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Nome do Cliente *</label>
+              <input id="adm-name" type="text" placeholder="Ex: Carlos Eduardo" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="adm-username" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Usuário (Login) *</label>
+                <input id="adm-username" type="text" placeholder="Ex: carlos" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label for="adm-password" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Senha *</label>
+                <input id="adm-password" type="text" placeholder="Senha de acesso" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="adm-locked" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Saldo Travado (USD $) *</label>
+                <input id="adm-locked" type="number" step="0.01" min="0" placeholder="10000.00" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white tabular-nums outline-none" />
+              </div>
+              <div>
+                <label for="adm-paid" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Rendimento Acumulado ($) *</label>
+                <input id="adm-paid" type="number" step="0.01" min="0" placeholder="0.00" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white tabular-nums outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="adm-start-date" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Início *</label>
+                <input id="adm-start-date" type="date" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3 py-2.5 text-sm text-white outline-none" />
+              </div>
+              <div>
+                <label for="adm-rate" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">% Mensal *</label>
+                <input id="adm-rate" type="number" step="0.1" min="0" max="100" value="2" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3.5 py-2.5 text-sm text-white tabular-nums outline-none" />
+              </div>
+              <div>
+                <label for="adm-level" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Nível *</label>
+                <select id="adm-level" class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 focus:border-emerald-500 px-3 py-2.5 text-sm text-white outline-none">
+                  <option value="PRATA">Prata</option>
+                  <option value="OURO">Ouro</option>
+                  <option value="PLATINA">Platina</option>
+                  <option value="DIAMANTE">Diamante</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="btn-adm-submit-user"
+              class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14] font-extrabold py-3.5 text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer mt-2"
+            >
+              Salvar Novo Cliente
+            </button>
+          </form>
+        </section>
+
+        <!-- Lista de Clientes Cadastrados -->
+        <section class="lg:col-span-7 rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-white">Clientes Cadastrados</h2>
+              <p class="text-xs text-slate-400">Edite saldos, taxas mensais ou personalize parcelas históricas por período</p>
+            </div>
+          </div>
+
+          <div id="adm-users-list" class="space-y-3"></div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL ADM: GERENCIAR HISTÓRICO / PARCELAS DO CLIENTE                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-adm-history" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-3xl max-h-[92vh] rounded-3xl bg-[#111827] border border-slate-700 shadow-2xl flex flex-col overflow-hidden fade-in-up">
+      <!-- Header Modal -->
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-[#0B0F14]/60">
+        <div>
+          <h3 id="adm-hist-title" class="text-base sm:text-lg font-extrabold text-white">Histórico de Parcelas</h3>
+          <p id="adm-hist-subtitle" class="text-xs text-slate-400">Edite taxas antigas por período ou adicione parcelas manuais</p>
+        </div>
+        <button type="button" class="close-modal w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-close="modal-adm-history">✕</button>
+      </div>
+
+      <!-- Corpo Rolável -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Ferramenta 1: Aplicar Taxa/Valor em Lote por Período -->
+        <div class="rounded-2xl bg-[#0B0F14] border border-amber-500/40 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider">Aplicar Taxa em Lote (Período)</h4>
+            <span class="text-[11px] text-slate-400">Ex: 01/2024 a 06/2024 em 4%</span>
+          </div>
+
+          <form id="adm-batch-form" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
+            <div>
+              <label for="batch-from" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">De (Mês/Ano)</label>
+              <input id="batch-from" type="month" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="batch-to" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Até (Mês/Ano)</label>
+              <input id="batch-to" type="month" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="batch-level" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Nível</label>
+              <select id="batch-level" class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white outline-none focus:border-amber-500">
+                <option value="PRATA">PRATA</option>
+                <option value="OURO">OURO</option>
+                <option value="PLATINA" selected>PLATINA</option>
+                <option value="DIAMANTE">DIAMANTE</option>
+              </select>
+            </div>
+            <div>
+              <label for="batch-rate" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">% Mensal</label>
+              <input id="batch-rate" type="number" step="0.1" min="0" value="4" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white tabular-nums outline-none focus:border-amber-500" />
+            </div>
+            <div>
+              <label for="batch-amount" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Valor USD ($)</label>
+              <input id="batch-amount" type="number" step="0.01" min="0" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white tabular-nums outline-none focus:border-amber-500" />
+            </div>
+            <div class="sm:col-span-5">
+              <button type="submit" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B0F14] font-extrabold py-2.5 text-xs transition cursor-pointer">
+                Aplicar em Todos os Meses do Período
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Ferramenta 2: Adicionar ou Editar Parcela Única -->
+        <div class="rounded-2xl bg-[#0B0F14] border border-emerald-500/35 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h4 id="single-pay-title" class="text-xs sm:text-sm font-bold text-emerald-400 uppercase tracking-wider">Adicionar / Editar Parcela Individual</h4>
+            <button type="button" id="btn-single-pay-cancel" class="hidden text-[11px] font-semibold text-amber-400 hover:underline cursor-pointer">Cancelar edição</button>
+          </div>
+
+          <form id="adm-single-payment-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
+            <input type="hidden" id="single-pay-id" value="" />
+            <div>
+              <label for="single-pay-date" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Data (DD/MM/AAAA)</label>
+              <input id="single-pay-date" type="text" placeholder="30/12/2026" pattern="\d{2}/\d{2}/\d{4}" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white tabular-nums outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="single-pay-level" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Nível</label>
+              <select id="single-pay-level" class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500">
+                <option value="PRATA">PRATA</option>
+                <option value="OURO">OURO</option>
+                <option value="PLATINA">PLATINA</option>
+                <option value="DIAMANTE">DIAMANTE</option>
+              </select>
+            </div>
+            <div>
+              <label for="single-pay-rate" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">% Mensal</label>
+              <input id="single-pay-rate" type="number" step="0.1" min="0" value="2" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white tabular-nums outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="single-pay-amount" class="block text-[10px] font-semibold text-slate-400 uppercase mb-1">Valor USD ($)</label>
+              <input id="single-pay-amount" type="number" step="0.01" min="0" required class="w-full rounded-xl bg-[#111827] border border-slate-700 px-2.5 py-2 text-xs text-white tabular-nums outline-none focus:border-emerald-500" />
+            </div>
+            <div class="sm:col-span-4">
+              <button type="submit" id="btn-single-pay-submit" class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14] font-extrabold py-2.5 text-xs transition cursor-pointer">
+                Salvar Parcela no Histórico
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Barra de Soma & Sincronização -->
+        <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <span class="text-slate-400">Soma das parcelas listadas:</span>
+            <strong id="adm-hist-sum" class="text-emerald-400 font-black tabular-nums ml-1">USD $0.00</strong>
+          </div>
+          <button
+            type="button"
+            id="btn-adm-sync-total"
+            class="rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 px-3 py-1.5 text-[11px] font-bold text-emerald-300 transition cursor-pointer"
+          >
+            Sincronizar Soma com Rendimento Acumulado
+          </button>
+        </div>
+
+        <!-- Lista de Parcelas do Cliente -->
+        <div id="adm-hist-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ÁREA 3: PAINEL DO CLIENTE (ESTILO APP MOBILE-FIRST)                   -->
+  <!-- ===================================================================== -->
+  <section id="view-client" class="hidden min-h-screen bg-[#0B0F14] flex justify-center">
+    <div class="w-full max-w-lg min-h-screen bg-[#0B0F14] border-x border-slate-800/70 flex flex-col relative shadow-2xl shadow-black/80">
+
+      <!-- Cabeçalho Fixo -->
+      <header class="sticky top-0 z-40 bg-[#0B0F14]/95 backdrop-blur-xl border-b border-slate-800/80 px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div id="client-avatar-initials" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-amber-400 text-[#0B0F14] font-black text-sm flex items-center justify-center shadow-md shadow-emerald-500/20">
+            CL
+          </div>
+          <div>
+            <p class="text-xs text-slate-400 leading-tight">Bem-vindo(a),</p>
+            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+              <h1 id="client-header-name" class="text-base font-bold text-white leading-none">Cliente</h1>
+              <span id="client-header-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700/80 text-slate-200 border border-slate-500/40">
+                PRATA • 2% a.m.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="btn-client-logout-header"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#111827] hover:bg-rose-500/15 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold text-slate-300 hover:text-rose-400 transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Sair</span>
+        </button>
+      </header>
+
+      <!-- Conteúdo das Abas -->
+      <main class="flex-1 px-4 pt-5 pb-28 space-y-5">
+
+        <!-- ================= ABA 1: INÍCIO ================= -->
+        <div id="tab-inicio" class="app-tab space-y-5 fade-in-up">
+          <!-- Card Principal -->
+          <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#121D2B] to-[#0D231E] border border-emerald-500/35 p-5 shadow-xl relative overflow-hidden">
+            <div class="absolute -right-10 -top-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">SALDO DE INVESTIMENTO TRAVADO</span>
+              <span id="client-start-date-pill" class="text-[11px] font-medium text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-0.5 rounded-full">
+                Início: --/--/----
+              </span>
+            </div>
+
+            <div id="client-locked-balance" class="text-3xl sm:text-4xl font-black text-white tabular-nums tracking-tight mt-1">
+              USD $0.00
+            </div>
+
+            <div class="mt-4 pt-4 border-t border-slate-700/60 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/90">RENDIMENTO (SALDO TOTAL)</p>
+                <p id="client-total-yield" class="text-xl font-extrabold text-emerald-400 tabular-nums mt-0.5">USD $0.00</p>
+                <p id="client-monthly-rate-label" class="text-[11px] text-slate-400">Rentabilidade: 2% a.m.</p>
+              </div>
+              <div class="text-right">
+                <span class="inline-block text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Rendimento Mensal</span>
+                <div id="client-monthly-usd-pill" class="mt-1 px-2.5 py-1.5 rounded-xl bg-[#0B0F14]/75 border border-emerald-500/30 text-xs font-bold text-emerald-300 tabular-nums whitespace-nowrap">
+                  USD $0.00 / mês
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Relógio de Rendimento Diário -->
+          <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <h2 class="text-sm font-bold text-white">Relógio de Rendimento Diário</h2>
+              </div>
+              <span id="client-clock-monthly-badge" class="text-[11px] font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full tabular-nums">
+                $0.00 / mês
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4">
+              <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Gerado hoje (USD)</p>
+                <p id="daily-ticker-usd" class="text-xl font-black text-emerald-400 tabular-nums mt-1">
+                  $0.00000
+                </p>
+                <p id="daily-target-label" class="text-[10px] text-slate-500 mt-0.5 tabular-nums">Meta do dia: $0.0000</p>
+              </div>
+              <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Próximo dia 30 em</p>
+                <p id="next-payout-countdown" class="text-base sm:text-lg font-extrabold text-amber-400 tabular-nums mt-1.5">
+                  --d --:--:--
+                </p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Ciclo mensal de crédito</p>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1.5">
+                <span class="text-slate-400 font-medium">Progresso do dia atual</span>
+                <span id="daily-progress-pct" class="text-emerald-400 font-bold tabular-nums">0.0%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div id="daily-progress-bar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Acesso Rápido — Saques -->
+          <div class="space-y-3">
+            <h2 class="text-sm font-bold text-white px-1">Acesso Rápido • Saques</h2>
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Saque Via PIX -->
+              <button
+                type="button"
+                id="btn-open-pix"
+                class="rounded-2xl bg-[#111827] hover:bg-[#1A2232] border border-emerald-500/30 hover:border-emerald-400 p-4 text-left transition active:scale-[0.98] shadow-lg cursor-pointer group"
+              >
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-3 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 12l10 10 10-10L12 2z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 12l4-4 4 4-4 4-4-4z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-white">Saque Via PIX</p>
+                <p class="text-[11px] text-amber-400 font-medium mt-0.5">Taxa 8% (rendimento)</p>
+              </button>
+
+              <!-- Saque Via Cripto -->
+              <button
+                type="button"
+                id="btn-open-crypto"
+                class="rounded-2xl bg-[#111827] hover:bg-[#1A2232] border border-amber-500/30 hover:border-amber-400 p-4 text-left transition active:scale-[0.98] shadow-lg cursor-pointer group"
+              >
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-3 group-hover:scale-105 transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <p class="text-sm font-bold text-white">Saque Via Cripto</p>
+                <p class="text-[11px] text-emerald-400 font-medium mt-0.5">Taxa 2% de rede</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Seção Subir de Nível -->
+          <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5 shadow-lg space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold text-white">Subir de Nível</h2>
+              <span class="text-[11px] text-slate-400">Faixas em USD ($)</span>
+            </div>
+
+            <div id="client-tiers-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- ================= ABA 2: HISTÓRICO ================= -->
+        <div id="tab-historico" class="app-tab hidden space-y-4 fade-in-up">
+          <div class="rounded-3xl bg-gradient-to-r from-[#111827] to-[#0D231E] border border-emerald-500/30 p-5 flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Total Já Recebido</p>
+              <p id="history-total-received" class="text-2xl font-black text-white tabular-nums mt-0.5">USD $0.00</p>
+              <p id="history-subtitle" class="text-xs text-slate-400 mt-0.5">Pagamentos todo dia 30</p>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Confirmados</span>
+              <p id="verified-count" class="text-xl font-black text-emerald-400 tabular-nums">0 / 0</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 px-1">
+            Toque em <strong class="text-emerald-400">RECEBIDO</strong> para marcar como verificado ou em <strong class="text-amber-400">AJUDA</strong> para falar no WhatsApp.
+          </p>
+
+          <div id="history-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- ================= ABA 3: MERCADOS ================= -->
+        <div id="tab-mercados" class="app-tab hidden space-y-5 fade-in-up">
+          <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5">
+            <h2 class="text-base font-bold text-white">Origem do Rendimento</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              O capital travado é alocado de forma equilibrada entre duas frentes de geração de receita em USD:
+            </p>
+
+            <div class="relative w-full max-w-[260px] mx-auto my-5">
+              <canvas id="marketPieChart"></canvas>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3">
+              <div class="rounded-2xl bg-[#0B0F14] border border-amber-500/30 p-4 flex items-start gap-3">
+                <div class="w-4 h-4 rounded-full bg-amber-500 shrink-0 mt-1"></div>
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-amber-400">50% Mineração de BTC</h3>
+                    <span class="text-xs font-extrabold text-amber-300 tabular-nums">50%</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Infraestrutura ASIC dedicada à mineração de Bitcoin, com liquidação contínua de recompensas para lastro em Dólar (USD).
+                  </p>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-[#0B0F14] border border-emerald-500/30 p-4 flex items-start gap-3">
+                <div class="w-4 h-4 rounded-full bg-emerald-500 shrink-0 mt-1"></div>
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-emerald-400">50% DeFi e Empréstimos Colateralizados</h3>
+                    <span class="text-xs font-extrabold text-emerald-300 tabular-nums">50%</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                    Fornecimento de liquidez em pools DeFi e mesas de empréstimos sobrecolateralizados, capturando taxas e juros de mercado.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Botão Destacado COMPRAR USD -->
+          <div class="rounded-3xl bg-gradient-to-br from-[#111827] to-[#11241F] border border-emerald-500/40 p-5 text-center shadow-lg">
+            <h3 class="text-sm font-bold text-white mb-1">Deseja adquirir Dólar Digital?</h3>
+            <p class="text-xs text-slate-400 mb-4">Acesse em uma nova aba sem sair do seu painel.</p>
+            <a
+              href="https://guax.online"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 w-full rounded-2xl bg-gradient-to-r from-emerald-500 to-amber-400 hover:from-emerald-400 hover:to-amber-300 text-[#0B0F14] font-black py-4 text-sm shadow-lg shadow-emerald-500/25 transition active:scale-[0.98]"
+            >
+              <span>COMPRAR USD</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- ================= ABA 4: INVESTIR (CALCULADORA) ================= -->
+        <div id="tab-investir" class="app-tab hidden space-y-5 fade-in-up">
+          <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold text-white">Simulador de Aporte em USD</h2>
+                <p class="text-xs text-slate-400">Calcule seu novo nível e rendimento projetado</p>
+              </div>
+              <span id="calc-current-balance-pill" class="text-xs font-bold text-slate-300 bg-[#0B0F14] border border-slate-700 px-3 py-1.5 rounded-xl tabular-nums">
+                Atual: $0
+              </span>
+            </div>
+
+            <div class="rounded-2xl bg-[#0B0F14] border border-slate-700 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="calc-extra-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">Aporte Adicional (USD $)</label>
+                <span class="text-[11px] text-emerald-400 font-semibold">Soma automática</span>
+              </div>
+
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-black text-emerald-400">$</span>
+                <input
+                  id="calc-extra-input"
+                  type="number"
+                  min="0"
+                  max="1000000"
+                  step="100"
+                  value="0"
+                  class="w-full rounded-xl bg-[#111827] border border-slate-700 focus:border-emerald-500 pl-9 pr-4 py-3 text-xl font-black text-white tabular-nums outline-none transition"
+                />
+              </div>
+
+              <input
+                id="calc-extra-slider"
+                type="range"
+                min="0"
+                max="100000"
+                step="500"
+                value="0"
+                class="w-full"
+              />
+
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-add="2500" class="calc-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+$2,500</button>
+                <button type="button" data-add="12500" class="calc-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+$12,500</button>
+                <button type="button" data-add="45000" class="calc-preset px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+$45,000</button>
+                <button type="button" data-add="0" class="calc-preset px-3 py-1.5 rounded-lg bg-slate-800/60 hover:bg-slate-700 text-xs font-semibold text-slate-400 cursor-pointer">Zerar</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-gradient-to-br from-[#0D211D] to-[#111827] border border-emerald-500/40 p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Novo Saldo Total</span>
+                <span id="calc-total-balance" class="text-xl font-black text-white tabular-nums">USD $0.00</span>
+              </div>
+
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-300">Faixa / Nível Atingido</span>
+                <span id="calc-tier-badge" class="px-3 py-1 rounded-full text-xs font-black bg-slate-200/15 text-slate-100 border border-slate-400/40">
+                  PRATA • 2% a.m.
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-700/60">
+                <div class="rounded-xl bg-[#0B0F14]/80 p-3">
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Rendimento Mensal</p>
+                  <p id="calc-monthly-yield" class="text-lg font-black text-emerald-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+                <div class="rounded-xl bg-[#0B0F14]/80 p-3">
+                  <p class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Rendimento Diário</p>
+                  <p id="calc-daily-yield" class="text-lg font-black text-amber-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 px-1">Projeções de Rendimento (USD)</h3>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                  <p class="text-[11px] text-slate-400">30 dias</p>
+                  <p id="proj-30" class="text-base font-extrabold text-emerald-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+                <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                  <p class="text-[11px] text-slate-400">90 dias</p>
+                  <p id="proj-90" class="text-base font-extrabold text-emerald-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+                <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                  <p class="text-[11px] text-slate-400">180 dias</p>
+                  <p id="proj-180" class="text-base font-extrabold text-emerald-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+                <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-3.5">
+                  <p class="text-[11px] text-slate-400">365 dias</p>
+                  <p id="proj-365" class="text-base font-extrabold text-amber-400 tabular-nums mt-0.5">$0.00</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= ABA 5: PERFIL ================= -->
+        <div id="tab-perfil" class="app-tab hidden space-y-5 fade-in-up">
+          <div class="rounded-3xl bg-[#111827] border border-slate-800 p-6 text-center space-y-4">
+            <div id="profile-avatar-initials" class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-emerald-500 to-amber-400 text-[#0B0F14] font-black text-2xl flex items-center justify-center shadow-xl shadow-emerald-500/20">
+              CL
+            </div>
+            <div>
+              <h2 id="profile-name-title" class="text-xl font-black text-white">Cliente</h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 text-left pt-2">
+              <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-4 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nome</span>
+                <span id="profile-field-name" class="text-sm font-bold text-white">-</span>
+              </div>
+              <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-4 flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Nível Atual</span>
+                <span id="profile-field-level" class="text-sm font-bold text-emerald-400">-</span>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-2">
+              <a
+                href="https://wa.me/595991398215?text=Ol%C3%A1%2C%20preciso%20de%20suporte%20na%20minha%20conta%20VaultChain."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14] font-extrabold py-3.5 text-sm shadow-lg shadow-emerald-500/20 transition cursor-pointer"
+              >
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.453 3.484 1.313 5l-1.375 5.031 5.156-1.344c1.469.797 3.125 1.219 4.875 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-1-.328-1.719-.641-3.016-1.297-4.984-4.328-5.141-4.531-.156-.203-1.234-1.641-1.234-3.125s.781-2.219 1.063-2.516c.281-.297.609-.375.813-.375.203 0 .406 0 .578.016.188.016.438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.156.328-.313.5-.156.172-.328.391-.469.516-.156.141-.313.297-.141.609.172.313.781 1.297 1.688 2.109 1.156 1.031 2.141 1.359 2.453 1.516.313.156.484.125.672-.078.188-.203.766-.891.969-1.203.203-.313.406-.266.688-.156.281.109 1.781.844 2.094 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z"/>
+                </svg>
+                <span>SUPORTE</span>
+              </a>
+
+              <button
+                type="button"
+                id="btn-client-logout-profile"
+                class="w-full rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-400 font-bold py-3.5 text-sm transition cursor-pointer"
+              >
+                Sair (Logout)
+              </button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Barra de Navegação Inferior Fixa -->
+      <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg z-40 bg-[#111827]/95 backdrop-blur-xl border-t border-slate-800 px-2 py-2 flex items-center justify-around">
+        <button type="button" data-tab="inicio" class="nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-emerald-400 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+          </svg>
+          <span class="text-[10px] font-bold mt-1">Início</span>
+        </button>
+
+        <button type="button" data-tab="historico" class="nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-1">Histórico</span>
+        </button>
+
+        <button type="button" data-tab="mercados" class="nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-1">Mercados</span>
+        </button>
+
+        <button type="button" data-tab="investir" class="nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-1">Investir</span>
+        </button>
+
+        <button type="button" data-tab="perfil" class="nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-slate-400 hover:text-slate-200 transition cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+          </svg>
+          <span class="text-[10px] font-semibold mt-1">Perfil</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SAQUE VIA PIX                                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-pix" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#111827] border border-slate-700 p-6 shadow-2xl fade-in-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 12l10 10 10-10L12 2z" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Saque Via PIX</h3>
+        </div>
+        <button type="button" class="close-modal w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-close="modal-pix">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-amber-500/10 border border-amber-500/40 p-3.5 text-xs text-amber-100 space-y-1.5 mb-4">
+        <p>• <strong>Taxa de manutenção de 8%</strong> aplicada sobre o valor do rendimento.</p>
+        <p>• O capital principal/investido (<strong id="pix-modal-principal">USD $0.00</strong>) só pode ser sacado com <strong>aviso prévio de 90 a 120 dias</strong>.</p>
+      </div>
+
+      <form id="form-pix" class="space-y-3.5">
+        <div>
+          <label for="pix-type" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Tipo de Saque</label>
+          <select id="pix-type" class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500">
+            <option value="Rendimento">Rendimento</option>
+            <option value="Capital Principal (Aviso prévio 90 a 120 dias)">Capital Principal (Aviso prévio 90 a 120 dias)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pix-amount" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Valor em USD ($)</label>
+          <input id="pix-amount" type="number" step="0.01" min="1" value="100.00" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white tabular-nums outline-none focus:border-emerald-500" />
+          <p id="pix-fee-preview" class="text-[11px] text-emerald-400 mt-1 tabular-nums">Taxa (8%): $8.00 • Líquido estimado: $92.00</p>
+        </div>
+
+        <div>
+          <label for="pix-key" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Chave PIX *</label>
+          <input id="pix-key" type="text" placeholder="CPF, E-mail, Telefone ou Chave Aleatória" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14] font-black py-3.5 text-sm transition cursor-pointer">
+          Confirmar e Enviar no WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SAQUE VIA CRIPTO                                               -->
+  <!-- ===================================================================== -->
+  <div id="modal-crypto" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-md rounded-t-3xl sm:rounded-3xl bg-[#111827] border border-slate-700 p-6 shadow-2xl fade-in-up">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 10v-1" />
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">Saque Via Cripto</h3>
+        </div>
+        <button type="button" class="close-modal w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-close="modal-crypto">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/40 p-3.5 text-xs text-emerald-100 mb-4">
+        • <strong>Taxa de rede de 2%</strong> sobre o valor do rendimento. Ao confirmar, sua solicitação será encaminhada diretamente via WhatsApp.
+      </div>
+
+      <form id="form-crypto" class="space-y-3.5">
+        <div>
+          <label for="crypto-amount" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Valor em USD ($)</label>
+          <input id="crypto-amount" type="number" step="0.01" min="1" value="100.00" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white tabular-nums outline-none focus:border-amber-500" />
+          <p id="crypto-fee-preview" class="text-[11px] text-amber-400 mt-1 tabular-nums">Taxa de rede (2%): $2.00 • Líquido estimado: $98.00</p>
+        </div>
+
+        <div>
+          <label for="crypto-address" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Endereço da Carteira *</label>
+          <input id="crypto-address" type="text" placeholder="Cole o endereço da carteira" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white font-mono outline-none focus:border-amber-500" />
+        </div>
+
+        <div>
+          <label for="crypto-network" class="block text-xs font-semibold text-slate-300 mb-1 uppercase tracking-wider">Rede por Escrito (ex: TRC20, ERC20, BEP20, Polygon) *</label>
+          <input id="crypto-network" type="text" placeholder="Digite a rede (ex: TRC20)" required class="w-full rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2.5 text-sm text-white uppercase outline-none focus:border-amber-500" />
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0B0F14] font-black py-3.5 text-sm transition cursor-pointer">
+          Enviar Solicitação no WhatsApp
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT COMPLETO                                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // CREDENCIAIS DE ADMINISTRADOR (FÁCIL DE EDITAR NO TOPO DO SCRIPT)
+    // =========================================================================
+    const ADMIN_CREDENTIALS = {
+      username: 'admin',
+      password: 'admin102030'
+    };
+
+    // =========================================================================
+    // CONSTANTES DA PLATAFORMA
+    // =========================================================================
+    const WHATSAPP_NUMBER = '595991398215';
+    const STORAGE_USERS_KEY = 'vaultchain_users_db_v1';
+    const STORAGE_LOGS_KEY = 'vaultchain_access_logs_v1';
+    const STORAGE_VERIFIED_KEY = 'vaultchain_verified_payments_v1';
+    const STORAGE_SESSION_KEY = 'vaultchain_active_session_v1';
+
+    // Lógica interna do contador global de Rendimento USD (sem exibição da regra na UI)
+    const GLOBAL_YIELD_BASE = 9808519.92;
+    const GLOBAL_MONTHLY_INCREMENT = 408688.33;
+    const GLOBAL_PER_SECOND_INCREMENT = GLOBAL_MONTHLY_INCREMENT / (30 * 86400);
+    const GLOBAL_BASE_TIMESTAMP = new Date('2026-12-18T00:00:00Z').getTime();
+
+    let activeClient = null;
+    let admHistoryUserId = null;
+    let marketChartInstance = null;
+
+    // =========================================================================
+    // UTILITÁRIOS DE FORMATAÇÃO, SEGURANÇA E TOAST
+    // =========================================================================
+    function formatUSD(value, decimals = 2) {
+      return Number(value || 0).toLocaleString('en-US', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatBRDate(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return '--/--/----';
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    function getInitials(name) {
+      const parts = String(name || 'CL').trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const palette = {
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+        warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-200',
+        info: 'bg-slate-900/95 border-slate-500/60 text-slate-200'
+      };
+      toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3800);
+    }
+
+    function openWhatsApp(message) {
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    // =========================================================================
+    // PERSISTÊNCIA LOCALSTORAGE (USUÁRIOS, LOGS, VERIFICAÇÕES, SESSÃO)
+    // =========================================================================
+    function getUsers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_USERS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    }
+
+    function getLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOGS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
+    }
+
+    function getVerifiedMap() {
+      try {
+        const raw = localStorage.getItem(STORAGE_VERIFIED_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveVerifiedMap(map) {
+      localStorage.setItem(STORAGE_VERIFIED_KEY, JSON.stringify(map));
+    }
+
+    function saveSession(sessionObj) {
+      if (sessionObj) {
+        sessionStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(sessionObj));
+      } else {
+        sessionStorage.removeItem(STORAGE_SESSION_KEY);
+      }
+    }
+
+    function getSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // MOTOR HÍBRIDO DE PARCELAS (AUTOMÁTICO + OVERRIDES/PERSONALIZAÇÕES DO ADM)
+    // =========================================================================
+    function parseBRDateToIdAndSortKey(brDate) {
+      const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(brDate || '').trim());
+      if (!match) return null;
+      const [, dd, mm, yyyy] = match;
+      return {
+        id: dd === '30' ? `${yyyy}-${mm}` : `${yyyy}-${mm}-${dd}`,
+        sortKey: `${yyyy}-${mm}-${dd}`,
+        date: `${dd}/${mm}/${yyyy}`
+      };
+    }
+
+    function getClientPayments(client) {
+      if (!client) return [];
+
+      const customList = Array.isArray(client.customPayments) ? client.customPayments : [];
+      const deletedIds = new Set(Array.isArray(client.deletedPaymentIds) ? client.deletedPaymentIds : []);
+      const map = new Map();
+
+      // 1. Geração automática todo dia 30 a partir do mês seguinte à data de início
+      if (client.startDate && client.startDate.includes('-')) {
+        const [startYearStr, startMonthStr] = client.startDate.split('-');
+        let year = parseInt(startYearStr, 10);
+        let month = parseInt(startMonthStr, 10) + 1;
+        if (month > 12) {
+          month = 1;
+          year++;
+        }
+
+        const now = new Date();
+        const curYear = now.getFullYear();
+        const curMonth = now.getMonth() + 1;
+        const curDay = now.getDate();
+
+        const monthlyAmount = Number(client.lockedBalance || 0) * (Number(client.monthlyRate || 0) / 100);
+        let guard = 0;
+
+        while (guard < 120) {
+          guard++;
+          const isAfterCurrentMonth = year > curYear || (year === curYear && month > curMonth);
+          const isCurrentMonthBefore30 = year === curYear && month === curMonth && curDay < 30;
+          if (isAfterCurrentMonth || isCurrentMonthBefore30) break;
+
+          const mm = String(month).padStart(2, '0');
+          const id = `${year}-${mm}`;
+          if (!deletedIds.has(id)) {
+            map.set(id, {
+              id,
+              date: `30/${mm}/${year}`,
+              sortKey: `${year}-${mm}-30`,
+              level: client.level,
+              rate: `${Number(client.monthlyRate)}%`,
+              amount: monthlyAmount,
+              isCustom: false
+            });
+          }
+
+          month++;
+          if (month > 12) {
+            month = 1;
+            year++;
+          }
+        }
+      }
+
+      // 2. Aplica personalizações ou parcelas manuais criadas no Painel ADM
+      customList.forEach(item => {
+        if (!item || !item.id || deletedIds.has(item.id)) return;
+        map.set(item.id, {
+          ...item,
+          rate: String(item.rate).includes('%') ? String(item.rate) : `${Number(item.rate)}%`,
+          amount: Number(item.amount || 0),
+          isCustom: true
+        });
+      });
+
+      return Array.from(map.values()).sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    }
+
+    // =========================================================================
+    // CAPTURA DE IP E GEOLOCALIZAÇÃO APROXIMADA PARA LOGS DO ADM
+    // =========================================================================
+    async function fetchGeoInfo() {
+      const fetchWithTimeout = async (url, ms = 3500) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) throw new Error('HTTP error');
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
+      try {
+        const data = await fetchWithTimeout('https://ipapi.co/json/', 3500);
+        const locationParts = [data.city, data.region, data.country_name].filter(Boolean);
+        return {
+          ip: data.ip || 'Indisponível',
+          location: locationParts.length ? locationParts.join(', ') : 'Localização não informada'
+        };
+      } catch {
+        try {
+          const fallback = await fetchWithTimeout('https://api.ipify.org?format=json', 3000);
+          return {
+            ip: fallback.ip || 'Indisponível',
+            location: 'Geolocalização indisponível (fallback IP)'
+          };
+        } catch {
+          return {
+            ip: 'Bloqueado / Offline',
+            location: 'Localização indisponível'
+          };
+        }
+      }
+    }
+
+    async function recordActivityLog(type, subject, details = '') {
+      const logId = 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const now = new Date();
+      const timestamp = now.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+
+      const entry = {
+        id: logId,
+        type,
+        subject,
+        details,
+        ip: 'Capturando IP...',
+        location: 'Obtendo localização...',
+        timestamp,
+        read: false
+      };
+
+      const logs = getLogs();
+      logs.unshift(entry);
+      saveLogs(logs);
+
+      const geo = await fetchGeoInfo();
+      const updatedLogs = getLogs();
+      const idx = updatedLogs.findIndex(item => item.id === logId);
+      if (idx !== -1) {
+        updatedLogs[idx].ip = geo.ip;
+        updatedLogs[idx].location = geo.location;
+        saveLogs(updatedLogs);
+      }
+
+      if (!document.getElementById('view-admin').classList.contains('hidden')) {
+        renderAdminLogs();
+      }
+    }
+
+    // =========================================================================
+    // CONTADOR GLOBAL DO FRONT PÚBLICO
+    // =========================================================================
+    function updateGlobalYieldCounter() {
+      const el = document.getElementById('global-yield-counter');
+      if (!el) return;
+      const elapsedSeconds = Math.max(0, (Date.now() - GLOBAL_BASE_TIMESTAMP) / 1000);
+      const currentValue = GLOBAL_YIELD_BASE + (elapsedSeconds * GLOBAL_PER_SECOND_INCREMENT);
+      el.textContent = `$ ${formatUSD(currentValue, 2)}`;
+    }
+
+    // =========================================================================
+    // TROCA DE VISÕES PRINCIPAIS (FRONT / ADMIN / CLIENTE)
+    // =========================================================================
+    const viewFront = document.getElementById('view-front');
+    const viewAdmin = document.getElementById('view-admin');
+    const viewClient = document.getElementById('view-client');
+
+    function showView(target) {
+      viewFront.classList.add('hidden');
+      viewAdmin.classList.add('hidden');
+      viewClient.classList.add('hidden');
+      target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function logoutAll() {
+      activeClient = null;
+      saveSession(null);
+      document.getElementById('login-pass').value = '';
+      showView(viewFront);
+      showToast('Sessão encerrada com segurança.', 'info');
+    }
+
+    // =========================================================================
+    // LOGIN E SOLICITAÇÃO DE CONVITE NO FRONT PÚBLICO
+    // =========================================================================
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const usernameInput = document.getElementById('login-user').value.trim();
+      const passwordInput = document.getElementById('login-pass').value;
+
+      if (usernameInput === ADMIN_CREDENTIALS.username && passwordInput === ADMIN_CREDENTIALS.password) {
+        recordActivityLog('Login', `${usernameInput} (ADM)`, 'Acesso ao painel administrativo');
+        saveSession({ role: 'admin' });
+        openAdminPanel();
+        showToast('Acesso administrativo autorizado.', 'success');
+        return;
+      }
+
+      const users = getUsers();
+      const matchedUser = users.find(
+        u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput
+      );
+
+      if (!matchedUser) {
+        recordActivityLog('Login (Falha)', usernameInput || 'Desconhecido', 'Tentativa com credenciais inválidas');
+        showToast('Usuário ou senha inválidos.', 'error');
+        return;
+      }
+
+      recordActivityLog('Login', `${matchedUser.name} (@${matchedUser.username})`, `Nível ${matchedUser.level}`);
+      saveSession({ role: 'client', userId: matchedUser.id });
+      openClientPanel(matchedUser);
+      showToast(`Bem-vindo(a), ${matchedUser.name}!`, 'success');
+    });
+
+    document.getElementById('invite-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('invite-name').value.trim();
+      const contact = document.getElementById('invite-contact').value.trim();
+      const code = document.getElementById('invite-code').value.trim().toUpperCase();
+
+      if (!name || !contact) return;
+
+      const detailText = `Contato: ${contact}` + (code ? ` | Código: ${code}` : ' | Sem código');
+      recordActivityLog('Convite', name, detailText);
+
+      showToast('Solicitação de convite registrada para análise da administração.', 'warning');
+      document.getElementById('invite-form').reset();
+    });
+
+    // =========================================================================
+    // PAINEL DE ADMINISTRADOR (LOGS + CRUD DE CLIENTES + HISTÓRICO EDITÁVEL)
+    // =========================================================================
+    function openAdminPanel() {
+      showView(viewAdmin);
+      renderAdminPanel();
+    }
+
+    function renderAdminPanel() {
+      renderAdminStats();
+      renderAdminLogs();
+      renderAdminUsers();
+    }
+
+    function renderAdminStats() {
+      const users = getUsers();
+      const logs = getLogs();
+      const totalLocked = users.reduce((acc, u) => acc + Number(u.lockedBalance || 0), 0);
+      const totalPaid = users.reduce((acc, u) => acc + Number(u.totalYield || 0), 0);
+      const unread = logs.filter(l => !l.read).length;
+
+      document.getElementById('adm-stat-clients').textContent = users.length;
+      document.getElementById('adm-stat-locked').textContent = `$${formatUSD(totalLocked)}`;
+      document.getElementById('adm-stat-paid').textContent = `$${formatUSD(totalPaid)}`;
+      document.getElementById('adm-stat-logs').textContent = logs.length;
+      document.getElementById('adm-unread-badge').textContent = unread;
+    }
+
+    function renderAdminLogs() {
+      const container = document.getElementById('adm-logs-container');
+      const logs = getLogs();
+      const unread = logs.filter(l => !l.read).length;
+      document.getElementById('adm-unread-badge').textContent = unread;
+      document.getElementById('adm-stat-logs').textContent = logs.length;
+
+      if (!logs.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-6 text-center text-xs text-slate-400">
+            Nenhum evento de login ou solicitação de convite registrado até o momento.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = logs.map(log => {
+        const isInvite = log.type === 'Convite';
+        const isFail = log.type.includes('Falha');
+        const badgeStyle = isInvite
+          ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
+          : isFail
+            ? 'bg-rose-500/15 text-rose-400 border-rose-500/40'
+            : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/40';
+
+        return `
+          <div class="rounded-2xl bg-[#0B0F14] border ${log.read ? 'border-slate-800' : 'border-amber-500/50'} p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border ${badgeStyle}">
+                  ${escapeHTML(log.type)}
+                </span>
+                <span class="text-sm font-bold text-white">${escapeHTML(log.subject)}</span>
+                ${!log.read ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-black bg-amber-500 text-[#0B0F14]">NOVO</span>' : ''}
+              </div>
+              ${log.details ? `<p class="text-xs text-slate-300">${escapeHTML(log.details)}</p>` : ''}
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+                <span><strong class="text-slate-300">IP:</strong> ${escapeHTML(log.ip)}</span>
+                <span><strong class="text-slate-300">Local:</strong> ${escapeHTML(log.location)}</span>
+              </div>
+            </div>
+            <div class="text-left sm:text-right shrink-0">
+              <span class="text-[11px] font-semibold text-slate-400 tabular-nums">${escapeHTML(log.timestamp)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminUsers() {
+      const container = document.getElementById('adm-users-list');
+      const users = getUsers();
+
+      if (!users.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-[#0B0F14] border border-dashed border-slate-700 p-8 text-center">
+            <p class="text-sm font-semibold text-slate-300">Nenhum cliente cadastrado ainda</p>
+            <p class="text-xs text-slate-500 mt-1">Utilize o formulário ao lado para adicionar o primeiro investidor.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = users.map(u => {
+        const monthlyEstimate = Number(u.lockedBalance || 0) * (Number(u.monthlyRate || 0) / 100);
+        const totalParcels = getClientPayments(u).length;
+
+        return `
+          <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 hover:border-slate-700 p-4 space-y-3 transition">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="text-sm font-bold text-white">${escapeHTML(u.name)}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    ${escapeHTML(u.level)} • ${escapeHTML(u.monthlyRate)}% a.m.
+                  </span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">
+                  Login: <strong class="text-slate-200">${escapeHTML(u.username)}</strong> • Senha: <strong class="text-slate-200">${escapeHTML(u.password)}</strong>
+                </p>
+              </div>
+              <span class="text-[11px] text-slate-400">Início: <strong class="text-slate-200">${formatBRDate(u.startDate)}</strong></span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80 text-xs">
+              <div>
+                <span class="text-[10px] uppercase text-slate-500 block">Saldo Travado</span>
+                <span class="font-bold text-white tabular-nums">$${formatUSD(u.lockedBalance)}</span>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase text-slate-500 block">Acumulado Pago</span>
+                <span class="font-bold text-emerald-400 tabular-nums">$${formatUSD(u.totalYield)}</span>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase text-slate-500 block">Mensal Atual</span>
+                <span class="font-bold text-amber-400 tabular-nums">$${formatUSD(monthlyEstimate)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onclick="openAdminHistoryModal('${u.id}')"
+                class="rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 px-3.5 py-1.5 text-xs font-bold text-amber-400 transition cursor-pointer"
+              >
+                Histórico / Parcelas (${totalParcels})
+              </button>
+              <button
+                type="button"
+                onclick="editAdminUser('${u.id}')"
+                class="rounded-xl bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/40 px-3.5 py-1.5 text-xs font-bold text-emerald-400 transition cursor-pointer"
+              >
+                Editar
+              </button>
+              <button
+                type="button"
+                onclick="deleteAdminUser('${u.id}')"
+                class="rounded-xl bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 px-3.5 py-1.5 text-xs font-bold text-rose-400 transition cursor-pointer"
+              >
+                Excluir
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function resetAdminForm() {
+      document.getElementById('adm-user-form').reset();
+      document.getElementById('adm-edit-id').value = '';
+      document.getElementById('adm-rate').value = '2';
+      document.getElementById('adm-level').value = 'PRATA';
+      document.getElementById('adm-form-title').textContent = 'Adicionar Novo Cliente';
+      document.getElementById('btn-adm-submit-user').textContent = 'Salvar Novo Cliente';
+      document.getElementById('btn-adm-cancel-edit').classList.add('hidden');
+    }
+
+    window.editAdminUser = function(userId) {
+      const users = getUsers();
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+
+      document.getElementById('adm-edit-id').value = user.id;
+      document.getElementById('adm-name').value = user.name;
+      document.getElementById('adm-username').value = user.username;
+      document.getElementById('adm-password').value = user.password;
+      document.getElementById('adm-locked').value = user.lockedBalance;
+      document.getElementById('adm-paid').value = user.totalYield;
+      document.getElementById('adm-start-date').value = user.startDate;
+      document.getElementById('adm-rate').value = user.monthlyRate;
+      document.getElementById('adm-level').value = user.level;
+
+      document.getElementById('adm-form-title').textContent = `Editando: ${user.name}`;
+      document.getElementById('btn-adm-submit-user').textContent = 'Atualizar Dados do Cliente';
+      document.getElementById('btn-adm-cancel-edit').classList.remove('hidden');
+
+      window.scrollTo({ top: document.getElementById('adm-user-form').offsetTop - 90, behavior: 'smooth' });
+    };
+
+    window.deleteAdminUser = function(userId) {
+      const users = getUsers();
+      const target = users.find(u => u.id === userId);
+      if (!target) return;
+      const filtered = users.filter(u => u.id !== userId);
+      saveUsers(filtered);
+      if (document.getElementById('adm-edit-id').value === userId) {
+        resetAdminForm();
+      }
+      renderAdminPanel();
+      showToast(`Cliente "${target.name}" removido.`, 'info');
+    };
+
+    document.getElementById('btn-adm-cancel-edit').addEventListener('click', resetAdminForm);
+
+    document.getElementById('adm-user-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('adm-edit-id').value.trim();
+      const name = document.getElementById('adm-name').value.trim();
+      const username = document.getElementById('adm-username').value.trim();
+      const password = document.getElementById('adm-password').value;
+      const lockedBalance = Math.max(0, parseFloat(document.getElementById('adm-locked').value) || 0);
+      const totalYield = Math.max(0, parseFloat(document.getElementById('adm-paid').value) || 0);
+      const startDate = document.getElementById('adm-start-date').value;
+      const monthlyRate = Math.max(0, parseFloat(document.getElementById('adm-rate').value) || 0);
+      const level = document.getElementById('adm-level').value;
+
+      if (username.toLowerCase() === ADMIN_CREDENTIALS.username.toLowerCase()) {
+        showToast('Esse nome de usuário é reservado ao administrador.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      const duplicate = users.find(
+        u => u.username.toLowerCase() === username.toLowerCase() && u.id !== editId
+      );
+      if (duplicate) {
+        showToast('Já existe outro cliente usando este login.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = users.findIndex(u => u.id === editId);
+        if (idx !== -1) {
+          users[idx] = {
+            ...users[idx],
+            name,
+            username,
+            password,
+            lockedBalance,
+            totalYield,
+            startDate,
+            monthlyRate,
+            level
+          };
+          saveUsers(users);
+          showToast(`Cliente "${name}" atualizado com sucesso!`, 'success');
+        }
+      } else {
+        users.push({
+          id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name,
+          username,
+          password,
+          lockedBalance,
+          totalYield,
+          startDate,
+          monthlyRate,
+          level,
+          customPayments: [],
+          deletedPaymentIds: []
+        });
+        saveUsers(users);
+        showToast(`Cliente "${name}" adicionado!`, 'success');
+      }
+
+      resetAdminForm();
+      renderAdminPanel();
+    });
+
+    document.getElementById('btn-adm-mark-read').addEventListener('click', () => {
+      const logs = getLogs().map(l => ({ ...l, read: true }));
+      saveLogs(logs);
+      renderAdminLogs();
+      showToast('Todas as notificações foram marcadas como lidas.', 'success');
+    });
+
+    document.getElementById('btn-adm-clear-logs').addEventListener('click', () => {
+      saveLogs([]);
+      renderAdminLogs();
+      showToast('Logs limpos com sucesso.', 'info');
+    });
+
+    document.getElementById('btn-adm-logout').addEventListener('click', logoutAll);
+
+    // =========================================================================
+    // MODAL ADM: GERENCIAR HISTÓRICO E PARCELAS PERSONALIZADAS DO CLIENTE
+    // =========================================================================
+    window.openAdminHistoryModal = function(userId) {
+      admHistoryUserId = userId;
+      const users = getUsers();
+      const user = users.find(u => u.id === userId);
+      if (!user) return;
+
+      document.getElementById('adm-hist-title').textContent = `Histórico de Parcelas • ${user.name}`;
+      document.getElementById('adm-hist-subtitle').textContent = `Saldo travado atual: USD $${formatUSD(user.lockedBalance)} • Início: ${formatBRDate(user.startDate)}`;
+
+      // Pré-preenche valores sugeridos nos formulários do modal
+      const batchRate = parseFloat(document.getElementById('batch-rate').value) || 4;
+      document.getElementById('batch-amount').value = (Number(user.lockedBalance || 0) * (batchRate / 100)).toFixed(2);
+      resetSinglePaymentForm(user);
+
+      renderAdminHistoryList();
+      openModal('modal-adm-history');
+    };
+
+    function resetSinglePaymentForm(userObj) {
+      const user = userObj || getUsers().find(u => u.id === admHistoryUserId);
+      document.getElementById('single-pay-id').value = '';
+      document.getElementById('single-pay-date').value = '30/12/2026';
+      document.getElementById('single-pay-level').value = user ? user.level : 'PRATA';
+      document.getElementById('single-pay-rate').value = user ? user.monthlyRate : 2;
+      const suggested = user ? (Number(user.lockedBalance || 0) * (Number(user.monthlyRate || 0) / 100)) : 0;
+      document.getElementById('single-pay-amount').value = suggested.toFixed(2);
+      document.getElementById('single-pay-title').textContent = 'Adicionar / Editar Parcela Individual';
+      document.getElementById('btn-single-pay-submit').textContent = 'Salvar Parcela no Histórico';
+      document.getElementById('btn-single-pay-cancel').classList.add('hidden');
+    }
+
+    function renderAdminHistoryList() {
+      const users = getUsers();
+      const user = users.find(u => u.id === admHistoryUserId);
+      if (!user) return;
+
+      const payments = getClientPayments(user);
+      const sum = payments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+      document.getElementById('adm-hist-sum').textContent = `USD $${formatUSD(sum)}`;
+
+      const listEl = document.getElementById('adm-hist-list');
+      if (!payments.length) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 p-5 text-center text-xs text-slate-400">
+            Nenhuma parcela gerada até a data atual. Use o formulário acima para adicionar manualmente ou aplique um período.
+          </div>
+        `;
+        return;
+      }
+
+      const ordered = [...payments].reverse();
+      listEl.innerHTML = ordered.map(p => `
+        <div class="rounded-2xl bg-[#0B0F14] border ${p.isCustom ? 'border-amber-500/50' : 'border-slate-800'} p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-white tabular-nums">${escapeHTML(p.date)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                ${escapeHTML(p.level)} (${escapeHTML(p.rate)})
+              </span>
+              ${p.isCustom ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40">PERSONALIZADA</span>' : '<span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/10 text-emerald-400">AUTO</span>'}
+            </div>
+            <p class="text-xs font-extrabold text-emerald-400 tabular-nums mt-1">USD $${formatUSD(p.amount)}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onclick="editSinglePayment('${escapeHTML(p.id)}')"
+              class="rounded-lg bg-slate-800 hover:bg-emerald-500/20 border border-slate-700 hover:border-emerald-500/40 px-2.5 py-1.5 text-[11px] font-bold text-emerald-400 transition cursor-pointer"
+            >
+              Editar
+            </button>
+            ${p.isCustom ? `
+              <button
+                type="button"
+                onclick="restoreSinglePayment('${escapeHTML(p.id)}')"
+                class="rounded-lg bg-slate-800 hover:bg-amber-500/20 border border-slate-700 hover:border-amber-500/40 px-2.5 py-1.5 text-[11px] font-bold text-amber-400 transition cursor-pointer"
+              >
+                Restaurar Auto
+              </button>
+            ` : ''}
+            <button
+              type="button"
+              onclick="deleteSinglePayment('${escapeHTML(p.id)}')"
+              class="rounded-lg bg-slate-800 hover:bg-rose-500/20 border border-slate-700 hover:border-rose-500/40 px-2.5 py-1.5 text-[11px] font-bold text-rose-400 transition cursor-pointer"
+            >
+              Excluir
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Recálculo automático do valor em USD ao digitar taxa nos formulários do modal
+    document.getElementById('batch-rate').addEventListener('input', () => {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
+      const rate = Math.max(0, parseFloat(document.getElementById('batch-rate').value) || 0);
+      document.getElementById('batch-amount').value = (Number(user.lockedBalance || 0) * (rate / 100)).toFixed(2);
+    });
+
+    document.getElementById('single-pay-rate').addEventListener('input', () => {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
+      const rate = Math.max(0, parseFloat(document.getElementById('single-pay-rate').value) || 0);
+      document.getElementById('single-pay-amount').value = (Number(user.lockedBalance || 0) * (rate / 100)).toFixed(2);
+    });
+
+    // Submissão em Lote por Período (ex: 2024-01 até 2024-06)
+    document.getElementById('adm-batch-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fromVal = document.getElementById('batch-from').value;
+      const toVal = document.getElementById('batch-to').value;
+      const level = document.getElementById('batch-level').value;
+      const rate = Math.max(0, parseFloat(document.getElementById('batch-rate').value) || 0);
+      const amount = Math.max(0, parseFloat(document.getElementById('batch-amount').value) || 0);
+
+      if (!fromVal || !toVal || fromVal > toVal) {
+        showToast('Período inválido: o mês inicial deve ser menor ou igual ao final.', 'error');
+        return;
+      }
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === admHistoryUserId);
+      if (idx === -1) return;
+
+      const user = users[idx];
+      const customList = Array.isArray(user.customPayments) ? [...user.customPayments] : [];
+      const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
+
+      let [y, m] = fromVal.split('-').map(Number);
+      const [endY, endM] = toVal.split('-').map(Number);
+      let count = 0;
+
+      while (y < endY || (y === endY && m <= endM)) {
+        if (count > 120) break;
+        const mm = String(m).padStart(2, '0');
+        const id = `${y}-${mm}`;
+        deletedSet.delete(id);
+
+        const item = {
+          id,
+          date: `30/${mm}/${y}`,
+          sortKey: `${y}-${mm}-30`,
+          level,
+          rate: `${rate}%`,
+          amount
+        };
+
+        const existingIdx = customList.findIndex(p => p.id === id);
+        if (existingIdx !== -1) {
+          customList[existingIdx] = item;
+        } else {
+          customList.push(item);
+        }
+
+        count++;
+        m++;
+        if (m > 12) {
+          m = 1;
+          y++;
+        }
+      }
+
+      users[idx] = {
+        ...user,
+        customPayments: customList,
+        deletedPaymentIds: Array.from(deletedSet)
+      };
+      saveUsers(users);
+      renderAdminHistoryList();
+      renderAdminUsers();
+      showToast(`${count} parcela(s) atualizada(s) para ${level} (${rate}%)!`, 'success');
+    });
+
+    // Submissão de Parcela Individual
+    document.getElementById('adm-single-payment-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editingId = document.getElementById('single-pay-id').value.trim();
+      const parsed = parseBRDateToIdAndSortKey(document.getElementById('single-pay-date').value);
+      if (!parsed) {
+        showToast('Use o formato DD/MM/AAAA (ex: 30/12/2026).', 'error');
+        return;
+      }
+
+      const level = document.getElementById('single-pay-level').value;
+      const rate = Math.max(0, parseFloat(document.getElementById('single-pay-rate').value) || 0);
+      const amount = Math.max(0, parseFloat(document.getElementById('single-pay-amount').value) || 0);
+
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === admHistoryUserId);
+      if (idx === -1) return;
+
+      const user = users[idx];
+      let customList = Array.isArray(user.customPayments) ? [...user.customPayments] : [];
+      const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
+
+      // Se editou mudando a data/id, remove o id antigo caso fosse custom
+      if (editingId && editingId !== parsed.id) {
+        customList = customList.filter(p => p.id !== editingId);
+      }
+
+      deletedSet.delete(parsed.id);
+      const item = {
+        id: parsed.id,
+        date: parsed.date,
+        sortKey: parsed.sortKey,
+        level,
+        rate: `${rate}%`,
+        amount
+      };
+
+      const existingIdx = customList.findIndex(p => p.id === parsed.id);
+      if (existingIdx !== -1) {
+        customList[existingIdx] = item;
+      } else {
+        customList.push(item);
+      }
+
+      users[idx] = {
+        ...user,
+        customPayments: customList,
+        deletedPaymentIds: Array.from(deletedSet)
+      };
+      saveUsers(users);
+      resetSinglePaymentForm(users[idx]);
+      renderAdminHistoryList();
+      renderAdminUsers();
+      showToast(`Parcela ${parsed.date} salva no histórico!`, 'success');
+    });
+
+    window.editSinglePayment = function(paymentId) {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
+      const payment = getClientPayments(user).find(p => p.id === paymentId);
+      if (!payment) return;
+
+      document.getElementById('single-pay-id').value = payment.id;
+      document.getElementById('single-pay-date').value = payment.date;
+      document.getElementById('single-pay-level').value = payment.level;
+      document.getElementById('single-pay-rate').value = parseFloat(String(payment.rate).replace('%', '')) || 0;
+      document.getElementById('single-pay-amount').value = Number(payment.amount || 0).toFixed(2);
+      document.getElementById('single-pay-title').textContent = `Editando Parcela ${payment.date}`;
+      document.getElementById('btn-single-pay-submit').textContent = 'Atualizar Parcela';
+      document.getElementById('btn-single-pay-cancel').classList.remove('hidden');
+    };
+
+    document.getElementById('btn-single-pay-cancel').addEventListener('click', () => resetSinglePaymentForm());
+
+    window.restoreSinglePayment = function(paymentId) {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === admHistoryUserId);
+      if (idx === -1) return;
+
+      const user = users[idx];
+      const customList = (user.customPayments || []).filter(p => p.id !== paymentId);
+      users[idx] = { ...user, customPayments: customList };
+      saveUsers(users);
+      renderAdminHistoryList();
+      renderAdminUsers();
+      showToast('Parcela restaurada para o cálculo automático.', 'info');
+    };
+
+    window.deleteSinglePayment = function(paymentId) {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === admHistoryUserId);
+      if (idx === -1) return;
+
+      const user = users[idx];
+      const customList = (user.customPayments || []).filter(p => p.id !== paymentId);
+      const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
+      deletedSet.add(paymentId);
+
+      users[idx] = {
+        ...user,
+        customPayments: customList,
+        deletedPaymentIds: Array.from(deletedSet)
+      };
+      saveUsers(users);
+      renderAdminHistoryList();
+      renderAdminUsers();
+      showToast('Parcela removida do histórico.', 'info');
+    };
+
+    document.getElementById('btn-adm-sync-total').addEventListener('click', () => {
+      const users = getUsers();
+      const idx = users.findIndex(u => u.id === admHistoryUserId);
+      if (idx === -1) return;
+
+      const payments = getClientPayments(users[idx]);
+      const sum = payments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
+      users[idx].totalYield = Number(sum.toFixed(2));
+      saveUsers(users);
+      renderAdminPanel();
+      showToast(`Rendimento Acumulado sincronizado: USD $${formatUSD(sum)}`, 'success');
+    });
+
+    // =========================================================================
+    // PAINEL DO CLIENTE (ESTILO APP MOBILE-FIRST)
+    // =========================================================================
+    function openClientPanel(client) {
+      activeClient = client;
+      showView(viewClient);
+      switchClientTab('inicio');
+      populateClientData();
+      initChartOnce();
+    }
+
+    function populateClientData() {
+      if (!activeClient) return;
+
+      const initials = getInitials(activeClient.name);
+      const rateStr = `${Number(activeClient.monthlyRate)}% a.m.`;
+      const badgeText = `${activeClient.level} • ${rateStr}`;
+      const monthlyUSD = Number(activeClient.lockedBalance) * (Number(activeClient.monthlyRate) / 100);
+
+      // Cabeçalho
+      document.getElementById('client-avatar-initials').textContent = initials;
+      document.getElementById('client-header-name').textContent = activeClient.name;
+      document.getElementById('client-header-badge').textContent = badgeText;
+
+      // Aba Início
+      document.getElementById('client-start-date-pill').textContent = `Início: ${formatBRDate(activeClient.startDate)}`;
+      document.getElementById('client-locked-balance').textContent = `USD $${formatUSD(activeClient.lockedBalance)}`;
+      document.getElementById('client-total-yield').textContent = `USD $${formatUSD(activeClient.totalYield)}`;
+      document.getElementById('client-monthly-rate-label').textContent = `Rentabilidade: ${rateStr}`;
+      document.getElementById('client-monthly-usd-pill').textContent = `USD $${formatUSD(monthlyUSD)} / mês`;
+      document.getElementById('client-clock-monthly-badge').textContent = `$${formatUSD(monthlyUSD)} / mês`;
+      document.getElementById('daily-target-label').textContent = `Meta do dia: $${(monthlyUSD / 30).toFixed(4)}`;
+
+      // Modal PIX principal
+      document.getElementById('pix-modal-principal').textContent = `USD $${formatUSD(activeClient.lockedBalance)}`;
+
+      // Níveis
+      renderClientTiers();
+
+      // Histórico
+      renderClientHistory();
+
+      // Calculadora
+      document.getElementById('calc-current-balance-pill').textContent = `Atual: $${formatUSD(activeClient.lockedBalance, 0)}`;
+      updateCalculator();
+
+      // Perfil
+      document.getElementById('profile-avatar-initials').textContent = initials;
+      document.getElementById('profile-name-title').textContent = activeClient.name;
+      document.getElementById('profile-field-name').textContent = activeClient.name;
+      document.getElementById('profile-field-level').textContent = `${activeClient.level} (${rateStr})`;
+
+      // Relógio imediato
+      updateDailyClock();
+    }
+
+    function renderClientTiers() {
+      const currentLevel = String(activeClient?.level || 'PRATA').toUpperCase();
+      const tiers = [
+        { key: 'PRATA', code: 'AG', label: 'Até $ 10,000', rate: '2% a.m.', accent: 'text-slate-200', iconCls: 'bg-slate-300/20 border-slate-300/40 text-slate-100' },
+        { key: 'OURO', code: 'AU', label: 'De $ 10,001 a $ 20,000', rate: '3% a.m.', accent: 'text-amber-400', iconCls: 'bg-amber-500/15 border-amber-500/40 text-amber-400' },
+        { key: 'PLATINA', code: 'PT', label: 'De $ 20,001 a $ 50,000', rate: '4% a.m.', accent: 'text-emerald-300', iconCls: 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' },
+        { key: 'DIAMANTE', code: 'DM', label: 'Acima de $ 50,000', rate: '5% a.m.', accent: 'text-amber-300', iconCls: 'bg-amber-400/20 border-amber-400/50 text-amber-300' }
+      ];
+
+      document.getElementById('client-tiers-list').innerHTML = tiers.map(t => {
+        const isCurrent = t.key === currentLevel;
+        return `
+          <div class="rounded-2xl ${isCurrent ? 'bg-gradient-to-r from-emerald-500/15 to-[#0B0F14] border-2 border-emerald-500/70' : 'bg-[#0B0F14] border border-slate-800'} p-3.5 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-xl border flex items-center justify-center font-black text-xs ${t.iconCls}">
+                ${t.code}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white">${t.key}</span>
+                  ${isCurrent ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-500 text-[#0B0F14]">Atual</span>' : ''}
+                </div>
+                <p class="text-xs text-slate-400">${t.label}</p>
+              </div>
+            </div>
+            <span class="text-lg font-black tabular-nums ${isCurrent ? 'text-emerald-400' : t.accent}">${t.rate}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Navegação das 5 abas inferiores
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.app-tab');
+
+    function switchClientTab(tabName) {
+      tabPanels.forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      navButtons.forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('text-emerald-400', isActive);
+        btn.classList.toggle('text-slate-400', !isActive);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tabName === 'mercados') {
+        initChartOnce();
+      }
+    }
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => switchClientTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-client-logout-header').addEventListener('click', logoutAll);
+    document.getElementById('btn-client-logout-profile').addEventListener('click', logoutAll);
+
+    // =========================================================================
+    // RELÓGIO DE RENDIMENTO DIÁRIO E CONTAGEM REGRESSIVA DIA 30
+    // =========================================================================
+    function updateDailyClock() {
+      if (!activeClient) return;
+      const now = new Date();
+      const secondsToday = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds() + (now.getMilliseconds() / 1000);
+      const monthlyUSD = Number(activeClient.lockedBalance || 0) * (Number(activeClient.monthlyRate || 0) / 100);
+      const dailyTarget = monthlyUSD / 30;
+      const earnedToday = (secondsToday / 86400) * dailyTarget;
+      const pct = Math.min(100, (secondsToday / 86400) * 100);
+
+      document.getElementById('daily-ticker-usd').textContent = `$${earnedToday.toFixed(5)}`;
+      document.getElementById('daily-progress-pct').textContent = `${pct.toFixed(1)}%`;
+      document.getElementById('daily-progress-bar').style.width = `${pct.toFixed(2)}%`;
+
+      let nextPayout = new Date(now.getFullYear(), now.getMonth(), 30, 0, 0, 0);
+      if (now >= nextPayout) {
+        nextPayout = new Date(now.getFullYear(), now.getMonth() + 1, 30, 0, 0, 0);
+      }
+      const diffMs = Math.max(0, nextPayout - now);
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diffMs / (1000 * 60)) % 60);
+      const secs = Math.floor((diffMs / 1000) % 60);
+      const pad = (n) => String(n).padStart(2, '0');
+
+      document.getElementById('next-payout-countdown').textContent = `${days}d ${pad(hours)}:${pad(mins)}:${pad(secs)}`;
+    }
+
+    // =========================================================================
+    // HISTÓRICO DE PAGAMENTOS DO CLIENTE (AUTOMÁTICO + CUSTOMIZAÇÕES ADM)
+    // =========================================================================
+    function renderClientHistory() {
+      if (!activeClient) return;
+      const payments = getClientPayments(activeClient);
+      const verifiedAll = getVerifiedMap();
+      const clientVerified = verifiedAll[activeClient.id] || {};
+      const verifiedCount = payments.filter(p => clientVerified[p.id]).length;
+
+      document.getElementById('history-total-received').textContent = `USD $${formatUSD(activeClient.totalYield)}`;
+      document.getElementById('history-subtitle').textContent = `${payments.length} parcela(s) • Todo dia 30`;
+      document.getElementById('verified-count').textContent = `${verifiedCount} / ${payments.length}`;
+
+      const container = document.getElementById('history-list');
+
+      if (!payments.length) {
+        const [sy, sm] = (activeClient.startDate || '').split('-');
+        let nextY = parseInt(sy, 10);
+        let nextM = parseInt(sm, 10) + 1;
+        if (nextM > 12) { nextM = 1; nextY++; }
+        const firstDateStr = (nextY && nextM) ? `30/${String(nextM).padStart(2, '0')}/${nextY}` : 'dia 30 do próximo mês';
+
+        container.innerHTML = `
+          <div class="rounded-2xl bg-[#111827] border border-slate-800 p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-white">Nenhuma parcela vencida ainda</p>
+            <p class="text-xs text-slate-400">O primeiro pagamento está programado para <strong class="text-emerald-400">${firstDateStr}</strong>.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const ordered = [...payments].reverse();
+      container.innerHTML = ordered.map(p => {
+        const isVerified = !!clientVerified[p.id];
+        return `
+          <div class="rounded-2xl bg-[#111827] border ${isVerified ? 'border-emerald-500/50' : 'border-slate-800'} p-4 transition">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-bold text-white tabular-nums">${escapeHTML(p.date)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600/50">
+                    ${escapeHTML(p.level)} (${escapeHTML(p.rate)})
+                  </span>
+                </div>
+                ${isVerified
+                  ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 mt-1">✓ Verificado</span>'
+                  : '<span class="text-[11px] text-slate-500 mt-1 block">Aguardando confirmação</span>'}
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Valor</span>
+                <span class="text-base font-black text-emerald-400 tabular-nums">USD $${formatUSD(p.amount)}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="toggleClientReceived('${escapeHTML(p.id)}')"
+                class="rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${isVerified
+                  ? 'bg-emerald-500/20 border border-emerald-500/60 text-emerald-300'
+                  : 'bg-emerald-500 hover:bg-emerald-400 text-[#0B0F14]'}"
+              >
+                ${isVerified ? '✓ VERIFICADO' : 'RECEBIDO'}
+              </button>
+              <button
+                type="button"
+                onclick="requestClientHelp('${escapeHTML(p.date)}', ${Number(p.amount)})"
+                class="rounded-xl bg-[#0B0F14] hover:bg-amber-500/15 border border-slate-700 hover:border-amber-500/50 text-amber-400 py-2.5 text-xs font-bold transition cursor-pointer"
+              >
+                AJUDA
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleClientReceived = function(paymentId) {
+      if (!activeClient) return;
+      const all = getVerifiedMap();
+      if (!all[activeClient.id]) all[activeClient.id] = {};
+      all[activeClient.id][paymentId] = !all[activeClient.id][paymentId];
+      saveVerifiedMap(all);
+      renderClientHistory();
+      showToast(
+        all[activeClient.id][paymentId] ? 'Parcela confirmada como ✓ Verificado!' : 'Marcação removida.',
+        all[activeClient.id][paymentId] ? 'success' : 'info'
+      );
+    };
+
+    window.requestClientHelp = function(date, amount) {
+      if (!activeClient) return;
+      const msg = `Olá! Sou o(a) cliente ${activeClient.name} e preciso de AJUDA referente à parcela de ${date} no valor de USD $${formatUSD(amount)}.`;
+      openWhatsApp(msg);
+    };
+
+    // =========================================================================
+    // GRÁFICO DE PIZZA (CHART.JS) - ABA MERCADOS
+    // =========================================================================
+    function initChartOnce() {
+      const canvas = document.getElementById('marketPieChart');
+      if (!canvas || marketChartInstance) return;
+      const ctx = canvas.getContext('2d');
+
+      marketChartInstance = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['50% Mineração de BTC', '50% DeFi e Empréstimos Colateralizados'],
+          datasets: [{
+            data: [50, 50],
+            backgroundColor: ['#F59E0B', '#10B981'],
+            borderColor: '#111827',
+            borderWidth: 4,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: '#CBD5E1',
+                font: { family: 'Inter', size: 11, weight: '600' },
+                padding: 14
+              }
+            },
+            tooltip: {
+              backgroundColor: '#0B0F14',
+              titleColor: '#F8FAFC',
+              bodyColor: '#10B981',
+              borderColor: '#374151',
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => ` ${c.parsed}% da alocação`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // CALCULADORA DE INVESTIMENTO (ABA INVESTIR)
+    // =========================================================================
+    const calcInput = document.getElementById('calc-extra-input');
+    const calcSlider = document.getElementById('calc-extra-slider');
+
+    function getTierByBalance(totalBalance) {
+      if (totalBalance <= 10000) {
+        return { name: 'PRATA', rate: 0.02, pct: '2%', cls: 'bg-slate-200/15 text-slate-100 border-slate-400/40' };
+      }
+      if (totalBalance <= 20000) {
+        return { name: 'OURO', rate: 0.03, pct: '3%', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/50' };
+      }
+      if (totalBalance <= 50000) {
+        return { name: 'PLATINA', rate: 0.04, pct: '4%', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/50' };
+      }
+      return { name: 'DIAMANTE', rate: 0.05, pct: '5%', cls: 'bg-amber-400/20 text-amber-300 border-amber-400/50' };
+    }
+
+    function updateCalculator() {
+      const base = Number(activeClient?.lockedBalance || 0);
+      const extra = Math.max(0, parseFloat(calcInput.value) || 0);
+      const total = base + extra;
+      const tier = getTierByBalance(total);
+      const monthly = total * tier.rate;
+      const daily = monthly / 30;
+
+      document.getElementById('calc-total-balance').textContent = `USD $${formatUSD(total)}`;
+      const badge = document.getElementById('calc-tier-badge');
+      badge.textContent = `${tier.name} • ${tier.pct} a.m.`;
+      badge.className = `px-3 py-1 rounded-full text-xs font-black border ${tier.cls}`;
+
+      document.getElementById('calc-monthly-yield').textContent = `$${formatUSD(monthly)}`;
+      document.getElementById('calc-daily-yield').textContent = `$${formatUSD(daily)}`;
+
+      document.getElementById('proj-30').textContent = `$${formatUSD(daily * 30)}`;
+      document.getElementById('proj-90').textContent = `$${formatUSD(daily * 90)}`;
+      document.getElementById('proj-180').textContent = `$${formatUSD(daily * 180)}`;
+      document.getElementById('proj-365').textContent = `$${formatUSD(daily * 365)}`;
+    }
+
+    calcInput.addEventListener('input', () => {
+      const v = Math.min(100000, Math.max(0, parseFloat(calcInput.value) || 0));
+      calcSlider.value = v;
+      updateCalculator();
+    });
+
+    calcSlider.addEventListener('input', () => {
+      calcInput.value = calcSlider.value;
+      updateCalculator();
+    });
+
+    document.querySelectorAll('.calc-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.add;
+        calcInput.value = val;
+        calcSlider.value = Math.min(100000, Number(val));
+        updateCalculator();
+      });
+    });
+
+    // =========================================================================
+    // MODAIS GERAIS (PIX, CRIPTO E HISTÓRICO ADM)
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    document.getElementById('btn-open-pix').addEventListener('click', () => {
+      const monthly = Number(activeClient?.lockedBalance || 0) * (Number(activeClient?.monthlyRate || 0) / 100);
+      if (monthly > 0) document.getElementById('pix-amount').value = monthly.toFixed(2);
+      updatePixFee();
+      openModal('modal-pix');
+    });
+
+    document.getElementById('btn-open-crypto').addEventListener('click', () => {
+      const monthly = Number(activeClient?.lockedBalance || 0) * (Number(activeClient?.monthlyRate || 0) / 100);
+      if (monthly > 0) document.getElementById('crypto-amount').value = monthly.toFixed(2);
+      updateCryptoFee();
+      openModal('modal-crypto');
+    });
+
+    document.querySelectorAll('.close-modal').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    ['modal-pix', 'modal-crypto', 'modal-adm-history'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    const pixAmountInput = document.getElementById('pix-amount');
+    function updatePixFee() {
+      const amount = Math.max(0, parseFloat(pixAmountInput.value) || 0);
+      const fee = amount * 0.08;
+      const net = Math.max(0, amount - fee);
+      document.getElementById('pix-fee-preview').textContent = `Taxa (8%): $${formatUSD(fee)} • Líquido estimado: $${formatUSD(net)}`;
+    }
+    pixAmountInput.addEventListener('input', updatePixFee);
+
+    document.getElementById('form-pix').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeClient) return;
+      const type = document.getElementById('pix-type').value;
+      const amount = Math.max(0, parseFloat(pixAmountInput.value) || 0);
+      const key = document.getElementById('pix-key').value.trim();
+      const fee = amount * 0.08;
+
+      const msg =
+        `Solicitação de Saque Via PIX\n` +
+        `Cliente: ${activeClient.name} (@${activeClient.username})\n` +
+        `Tipo de Saque: ${type}\n` +
+        `Valor Solicitado: USD $${formatUSD(amount)}\n` +
+        `Taxa de Manutenção (8%): USD $${formatUSD(fee)}\n` +
+        `Líquido Estimado: USD $${formatUSD(Math.max(0, amount - fee))}\n` +
+        `Chave PIX: ${key}`;
+
+      openWhatsApp(msg);
+      closeModal('modal-pix');
+      showToast('Solicitação PIX encaminhada para o WhatsApp.', 'success');
+    });
+
+    const cryptoAmountInput = document.getElementById('crypto-amount');
+    function updateCryptoFee() {
+      const amount = Math.max(0, parseFloat(cryptoAmountInput.value) || 0);
+      const fee = amount * 0.02;
+      const net = Math.max(0, amount - fee);
+      document.getElementById('crypto-fee-preview').textContent = `Taxa de rede (2%): $${formatUSD(fee)} • Líquido estimado: $${formatUSD(net)}`;
+    }
+    cryptoAmountInput.addEventListener('input', updateCryptoFee);
+
+    document.getElementById('form-crypto').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activeClient) return;
+      const amount = Math.max(0, parseFloat(cryptoAmountInput.value) || 0);
+      const address = document.getElementById('crypto-address').value.trim();
+      const network = document.getElementById('crypto-network').value.trim().toUpperCase();
+      const fee = amount * 0.02;
+
+      const msg =
+        `Solicitação de Saque Via Cripto\n` +
+        `Cliente: ${activeClient.name} (@${activeClient.username})\n` +
+        `Valor Solicitado: USD $${formatUSD(amount)}\n` +
+        `Taxa de Rede (2%): USD $${formatUSD(fee)}\n` +
+        `Líquido Estimado: USD $${formatUSD(Math.max(0, amount - fee))}\n` +
+        `Rede: ${network}\n` +
+        `Endereço da Carteira: ${address}`;
+
+      openWhatsApp(msg);
+      closeModal('modal-crypto');
+      showToast('Solicitação Cripto encaminhada para o WhatsApp.', 'info');
+    });
+
+    // =========================================================================
+    // INICIALIZAÇÃO NO CARREGAMENTO DA PÁGINA
+    // =========================================================================
+    window.addEventListener('load', () => {
+      updateGlobalYieldCounter();
+      setInterval(updateGlobalYieldCounter, 1000);
+      setInterval(updateDailyClock, 1000);
+
+      // Restaurar sessão ativa se recarregar a página
+      const session = getSession();
+      if (session?.role === 'admin') {
+        openAdminPanel();
+      } else if (session?.role === 'client' && session.userId) {
+        const users = getUsers();
+        const found = users.find(u => u.id === session.userId);
+        if (found) {
+          openClientPanel(found);
+        } else {
+          saveSession(null);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
+
+    </template>
 
     <!-- TELA 6: SEÇÃO DA LOTERIA GRATUITA 777 -->
     <section id="screen-6" class="screen">
@@ -813,6 +3502,19 @@
         });
 
         // ==========================================
+        // ABERTURA DA NOVA ABA MINING (ISOLADA)
+        // ==========================================
+        function openMiningScreen() {
+            const frame = document.getElementById('mining-frame');
+            const tpl = document.getElementById('mining-code');
+            if (frame && tpl && !frame.dataset.loaded) {
+                frame.srcdoc = tpl.innerHTML;
+                frame.dataset.loaded = "1";
+            }
+            goToScreen('mining');
+        }
+
+        // ==========================================
         // LÓGICA E CONTROLE DA LOTERIA 777
         // ==========================================
         function detectClientInfo() {
@@ -1057,9 +3759,9 @@
             window.open(`https://api.whatsapp.com/send?phone=595991398215&text=${encodeURIComponent(msg)}`);
         }
 
-        // =========================================================================
+        // ==========================================
         // CONTROLE DE STATUS GLOBAL VIA GITHUB PAGES
-        // =========================================================================
+        // ==========================================
         async function fetchServerStatus() {
             try {
                 const res = await fetch("status.json?_=" + Date.now(), { cache: "no-store" });
