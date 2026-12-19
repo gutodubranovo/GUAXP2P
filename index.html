@@ -539,6 +539,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Firebase Realtime Database SDK (Compat CDN) -->
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.5.1/firebase-database-compat.js"></script>
   <!-- Fonte Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -645,7 +648,6 @@
   <!-- ÁREA 1: FRONT PÚBLICO (LANDING + LOGIN + SOLICITAÇÃO DE CONVITE)      -->
   <!-- ===================================================================== -->
   <section id="view-front" class="relative min-h-screen tech-grid flex flex-col justify-between overflow-hidden">
-    <!-- Orbs de brilho sutil -->
     <div class="pointer-events-none fixed -top-32 -left-32 w-96 h-96 rounded-full bg-emerald-500/15 blur-3xl glow-orb"></div>
     <div class="pointer-events-none fixed top-1/3 -right-32 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl glow-orb" style="animation-delay: 2.5s;"></div>
     <div class="pointer-events-none fixed -bottom-32 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl glow-orb" style="animation-delay: 4.5s;"></div>
@@ -697,7 +699,6 @@
 
       <!-- 3 Contadores Globais em USD -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <!-- Contador 1 -->
         <div class="rounded-2xl bg-[#111827]/95 border border-slate-800 hover:border-emerald-500/40 transition-colors p-5 backdrop-blur-md shadow-xl">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Saldo Travado em USD</span>
@@ -717,7 +718,6 @@
           </p>
         </div>
 
-        <!-- Contador 2 (Incremento automático em tempo real) -->
         <div class="rounded-2xl bg-gradient-to-br from-[#111827] to-[#0D211D] border border-emerald-500/40 p-5 backdrop-blur-md shadow-xl shadow-emerald-500/10">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">Rendimento USD</span>
@@ -736,7 +736,6 @@
           </p>
         </div>
 
-        <!-- Contador 3 -->
         <div class="rounded-2xl bg-[#111827]/95 border border-slate-800 hover:border-amber-500/40 transition-colors p-5 backdrop-blur-md shadow-xl">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Valor Repassado ao Investidor</span>
@@ -799,6 +798,7 @@
               </div>
 
               <button
+                id="btn-login-submit"
                 type="submit"
                 class="w-full rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-[#0B0F14] font-extrabold py-3.5 text-sm shadow-lg shadow-emerald-500/25 transition transform active:scale-[0.99] cursor-pointer"
               >
@@ -828,7 +828,6 @@
               </div>
             </div>
 
-            <!-- AVISO GRANDE E DESTACADO -->
             <div class="rounded-2xl bg-amber-500/10 border-2 border-amber-500/75 p-4 mb-5 shadow-lg shadow-amber-500/10">
               <div class="flex items-start gap-3">
                 <div class="shrink-0 w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-amber-400 mt-0.5">
@@ -914,7 +913,6 @@
   <!-- ÁREA 2: PAINEL DE ADMINISTRADOR (ADM)                                 -->
   <!-- ===================================================================== -->
   <section id="view-admin" class="hidden min-h-screen bg-[#0B0F14] tech-grid pb-16">
-    <!-- Topbar ADM -->
     <header class="sticky top-0 z-40 bg-[#111827]/95 backdrop-blur-xl border-b border-slate-800 px-4 sm:px-8 py-4">
       <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
@@ -925,13 +923,16 @@
           </div>
           <div>
             <h1 class="text-lg font-extrabold text-white leading-tight">Painel Administrativo • VaultChain</h1>
-            <p class="text-xs text-slate-400">Gestão de Clientes, Parcelas Históricas, Convites e Telemetria IP</p>
+            <p class="text-xs text-slate-400">Gestão em Tempo Real de Clientes, Parcelas, Convites e Telemetria IP</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span id="adm-cloud-badge" class="inline-flex items-center gap-1.5 rounded-xl bg-[#0B0F14] border border-slate-700 px-3 py-2 text-xs font-bold text-amber-400">
+            Verificando conexão...
+          </span>
           <div class="inline-flex items-center gap-2 rounded-xl bg-[#0B0F14] border border-slate-700 px-3.5 py-2 text-xs font-bold">
-            <span class="text-slate-400">Notificações não lidas:</span>
+            <span class="text-slate-400">Não lidas:</span>
             <span id="adm-unread-badge" class="px-2 py-0.5 rounded-full bg-amber-500 text-[#0B0F14] font-black tabular-nums">0</span>
           </div>
           <button
@@ -945,7 +946,12 @@
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 space-y-8">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 space-y-6">
+      <!-- Alerta caso Firebase ainda não tenha sido configurado -->
+      <div id="adm-local-warning" class="hidden rounded-2xl bg-amber-500/10 border border-amber-500/60 p-4 text-xs sm:text-sm text-amber-100">
+        <strong class="text-amber-400">Modo Local Ativo (apenas este navegador):</strong> Para que os clientes e logs funcionem em <strong>todas as máquinas em tempo real</strong>, cole as credenciais do seu Firebase Realtime Database na constante <code>FIREBASE_CONFIG</code> no topo do script.
+      </div>
+
       <!-- Resumo Rápido ADM -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="rounded-2xl bg-[#111827] border border-slate-800 p-4">
@@ -1000,7 +1006,6 @@
 
       <!-- Bloco 2: CRUD de Clientes -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Formulário Adicionar / Editar Cliente -->
         <section class="lg:col-span-5 rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-2xl">
           <div class="flex items-center justify-between mb-4">
             <h2 id="adm-form-title" class="text-base sm:text-lg font-bold text-white">Adicionar Novo Cliente</h2>
@@ -1073,12 +1078,11 @@
           </form>
         </section>
 
-        <!-- Lista de Clientes Cadastrados -->
         <section class="lg:col-span-7 rounded-3xl bg-[#111827] border border-slate-800 p-5 sm:p-6 shadow-2xl space-y-4">
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-base sm:text-lg font-bold text-white">Clientes Cadastrados</h2>
-              <p class="text-xs text-slate-400">Edite saldos, taxas mensais ou personalize parcelas históricas por período</p>
+              <p class="text-xs text-slate-400">Qualquer alteração é refletida em tempo real para o cliente</p>
             </div>
           </div>
 
@@ -1093,7 +1097,6 @@
   <!-- ===================================================================== -->
   <div id="modal-adm-history" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
     <div class="w-full max-w-3xl max-h-[92vh] rounded-3xl bg-[#111827] border border-slate-700 shadow-2xl flex flex-col overflow-hidden fade-in-up">
-      <!-- Header Modal -->
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-[#0B0F14]/60">
         <div>
           <h3 id="adm-hist-title" class="text-base sm:text-lg font-extrabold text-white">Histórico de Parcelas</h3>
@@ -1102,9 +1105,7 @@
         <button type="button" class="close-modal w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 cursor-pointer" data-close="modal-adm-history">✕</button>
       </div>
 
-      <!-- Corpo Rolável -->
       <div class="flex-1 overflow-y-auto p-5 space-y-5">
-        <!-- Ferramenta 1: Aplicar Taxa/Valor em Lote por Período -->
         <div class="rounded-2xl bg-[#0B0F14] border border-amber-500/40 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 class="text-xs sm:text-sm font-bold text-amber-400 uppercase tracking-wider">Aplicar Taxa em Lote (Período)</h4>
@@ -1145,7 +1146,6 @@
           </form>
         </div>
 
-        <!-- Ferramenta 2: Adicionar ou Editar Parcela Única -->
         <div class="rounded-2xl bg-[#0B0F14] border border-emerald-500/35 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h4 id="single-pay-title" class="text-xs sm:text-sm font-bold text-emerald-400 uppercase tracking-wider">Adicionar / Editar Parcela Individual</h4>
@@ -1183,7 +1183,6 @@
           </form>
         </div>
 
-        <!-- Barra de Soma & Sincronização -->
         <div class="rounded-2xl bg-[#0B0F14] border border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <div class="text-xs">
             <span class="text-slate-400">Soma das parcelas listadas:</span>
@@ -1198,7 +1197,6 @@
           </button>
         </div>
 
-        <!-- Lista de Parcelas do Cliente -->
         <div id="adm-hist-list" class="space-y-2"></div>
       </div>
     </div>
@@ -1210,7 +1208,6 @@
   <section id="view-client" class="hidden min-h-screen bg-[#0B0F14] flex justify-center">
     <div class="w-full max-w-lg min-h-screen bg-[#0B0F14] border-x border-slate-800/70 flex flex-col relative shadow-2xl shadow-black/80">
 
-      <!-- Cabeçalho Fixo -->
       <header class="sticky top-0 z-40 bg-[#0B0F14]/95 backdrop-blur-xl border-b border-slate-800/80 px-4 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div id="client-avatar-initials" class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-amber-400 text-[#0B0F14] font-black text-sm flex items-center justify-center shadow-md shadow-emerald-500/20">
@@ -1239,12 +1236,10 @@
         </button>
       </header>
 
-      <!-- Conteúdo das Abas -->
       <main class="flex-1 px-4 pt-5 pb-28 space-y-5">
 
         <!-- ================= ABA 1: INÍCIO ================= -->
         <div id="tab-inicio" class="app-tab space-y-5 fade-in-up">
-          <!-- Card Principal -->
           <div class="rounded-3xl bg-gradient-to-br from-[#111827] via-[#121D2B] to-[#0D231E] border border-emerald-500/35 p-5 shadow-xl relative overflow-hidden">
             <div class="absolute -right-10 -top-10 w-36 h-36 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
 
@@ -1274,7 +1269,6 @@
             </div>
           </div>
 
-          <!-- Relógio de Rendimento Diário -->
           <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5 shadow-lg">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
@@ -1314,11 +1308,9 @@
             </div>
           </div>
 
-          <!-- Acesso Rápido — Saques -->
           <div class="space-y-3">
             <h2 class="text-sm font-bold text-white px-1">Acesso Rápido • Saques</h2>
             <div class="grid grid-cols-2 gap-3">
-              <!-- Saque Via PIX -->
               <button
                 type="button"
                 id="btn-open-pix"
@@ -1334,7 +1326,6 @@
                 <p class="text-[11px] text-amber-400 font-medium mt-0.5">Taxa 8% (rendimento)</p>
               </button>
 
-              <!-- Saque Via Cripto -->
               <button
                 type="button"
                 id="btn-open-crypto"
@@ -1351,7 +1342,6 @@
             </div>
           </div>
 
-          <!-- Seção Subir de Nível -->
           <div class="rounded-3xl bg-[#111827] border border-slate-800 p-5 shadow-lg space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-sm font-bold text-white">Subir de Nível</h2>
@@ -1424,7 +1414,6 @@
             </div>
           </div>
 
-          <!-- Botão Destacado COMPRAR USD -->
           <div class="rounded-3xl bg-gradient-to-br from-[#111827] to-[#11241F] border border-emerald-500/40 p-5 text-center shadow-lg">
             <h3 class="text-sm font-bold text-white mb-1">Deseja adquirir Dólar Digital?</h3>
             <p class="text-xs text-slate-400 mb-4">Acesse em uma nova aba sem sair do seu painel.</p>
@@ -1723,11 +1712,24 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- JAVASCRIPT COMPLETO                                                   -->
+  <!-- JAVASCRIPT COMPLETO (COM FIREBASE REALTIME DATABASE + FALLBACK LOCAL) -->
   <!-- ===================================================================== -->
   <script>
     // =========================================================================
-    // CREDENCIAIS DE ADMINISTRADOR (FÁCIL DE EDITAR NO TOPO DO SCRIPT)
+    // 1. COLE AQUI AS CONFIGURAÇÕES DO SEU FIREBASE REALTIME DATABASE
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBwGkB2_cx08cIPwgD4tCZd0zRoJ3fVwPM",
+      authDomain: "vaultchain-db.firebaseapp.com",
+      databaseURL: "https://vaultchain-db-default-rtdb.firebaseio.com",
+      projectId: "vaultchain-db",
+      storageBucket: "vaultchain-db.firebasestorage.app",
+      messagingSenderId: "720720640145",
+      appId: "1:720720640145:web:dc39fbcfd6da2470afe730"
+    };
+
+    // =========================================================================
+    // 2. CREDENCIAIS DE ADMINISTRADOR
     // =========================================================================
     const ADMIN_CREDENTIALS = {
       username: 'admin',
@@ -1743,15 +1745,94 @@
     const STORAGE_VERIFIED_KEY = 'vaultchain_verified_payments_v1';
     const STORAGE_SESSION_KEY = 'vaultchain_active_session_v1';
 
-    // Lógica interna do contador global de Rendimento USD (sem exibição da regra na UI)
     const GLOBAL_YIELD_BASE = 9808519.92;
     const GLOBAL_MONTHLY_INCREMENT = 408688.33;
     const GLOBAL_PER_SECOND_INCREMENT = GLOBAL_MONTHLY_INCREMENT / (30 * 86400);
     const GLOBAL_BASE_TIMESTAMP = new Date('2026-12-18T00:00:00Z').getTime();
 
+    let db = null;
+    let isCloudEnabled = false;
+    let usersCache = [];
+    let logsCache = [];
+    let verifiedClientCache = {};
+
     let activeClient = null;
+    let activeClientListenerRef = null;
+    let activeVerifiedListenerRef = null;
+    let admUsersListenerRef = null;
+    let admLogsListenerRef = null;
+
     let admHistoryUserId = null;
     let marketChartInstance = null;
+
+    // =========================================================================
+    // INICIALIZAÇÃO DO FIREBASE REALTIME DATABASE
+    // =========================================================================
+    function initCloudDatabase() {
+      const hasValidUrl =
+        FIREBASE_CONFIG.databaseURL &&
+        !FIREBASE_CONFIG.databaseURL.includes('COLE_SUA_DATABASE_URL') &&
+        FIREBASE_CONFIG.databaseURL.startsWith('https://');
+
+      if (hasValidUrl && typeof firebase !== 'undefined') {
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+          }
+          db = firebase.database();
+          isCloudEnabled = true;
+
+          // Mantém lista de usuários sincronizada em memória para login instantâneo
+          db.ref('vaultchain/users').on('value', (snap) => {
+            const val = snap.val() || {};
+            usersCache = Object.values(val).map(normalizeUserRecord);
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+              renderAdminStats();
+              renderAdminUsers();
+              if (!document.getElementById('modal-adm-history').classList.contains('hidden')) {
+                renderAdminHistoryList();
+              }
+            }
+          });
+
+          // Mantém logs sincronizados em memória em tempo real
+          db.ref('vaultchain/logs').on('value', (snap) => {
+            const val = snap.val() || {};
+            logsCache = Object.values(val).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+            if (!document.getElementById('view-admin').classList.contains('hidden')) {
+              renderAdminStats();
+              renderAdminLogs();
+            }
+          });
+        } catch (err) {
+          console.error('Erro ao inicializar Firebase:', err);
+          isCloudEnabled = false;
+        }
+      }
+
+      if (!isCloudEnabled) {
+        usersCache = getLocalUsers().map(normalizeUserRecord);
+        logsCache = getLocalLogs();
+      }
+    }
+
+    function normalizeUserRecord(u) {
+      if (!u) return u;
+      const customPayments = Array.isArray(u.customPayments)
+        ? u.customPayments
+        : (u.customPayments ? Object.values(u.customPayments) : []);
+      const deletedPaymentIds = Array.isArray(u.deletedPaymentIds)
+        ? u.deletedPaymentIds
+        : (u.deletedPaymentIds ? Object.values(u.deletedPaymentIds) : []);
+      return {
+        ...u,
+        lockedBalance: Number(u.lockedBalance || 0),
+        totalYield: Number(u.totalYield || 0),
+        monthlyRate: Number(u.monthlyRate || 0),
+        customPayments,
+        deletedPaymentIds
+      };
+    }
 
     // =========================================================================
     // UTILITÁRIOS DE FORMATAÇÃO, SEGURANÇA E TOAST
@@ -1810,9 +1891,9 @@
     }
 
     // =========================================================================
-    // PERSISTÊNCIA LOCALSTORAGE (USUÁRIOS, LOGS, VERIFICAÇÕES, SESSÃO)
+    // CAMADA DE DADOS (NUVEM REALTIME + FALLBACK LOCALSTORAGE)
     // =========================================================================
-    function getUsers() {
+    function getLocalUsers() {
       try {
         const raw = localStorage.getItem(STORAGE_USERS_KEY);
         return raw ? JSON.parse(raw) : [];
@@ -1821,11 +1902,11 @@
       }
     }
 
-    function saveUsers(users) {
+    function saveLocalUsers(users) {
       localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
     }
 
-    function getLogs() {
+    function getLocalLogs() {
       try {
         const raw = localStorage.getItem(STORAGE_LOGS_KEY);
         return raw ? JSON.parse(raw) : [];
@@ -1834,11 +1915,11 @@
       }
     }
 
-    function saveLogs(logs) {
+    function saveLocalLogs(logs) {
       localStorage.setItem(STORAGE_LOGS_KEY, JSON.stringify(logs));
     }
 
-    function getVerifiedMap() {
+    function getLocalVerifiedMap() {
       try {
         const raw = localStorage.getItem(STORAGE_VERIFIED_KEY);
         return raw ? JSON.parse(raw) : {};
@@ -1847,8 +1928,104 @@
       }
     }
 
-    function saveVerifiedMap(map) {
+    function saveLocalVerifiedMap(map) {
       localStorage.setItem(STORAGE_VERIFIED_KEY, JSON.stringify(map));
+    }
+
+    function getUsers() {
+      return isCloudEnabled ? usersCache : getLocalUsers().map(normalizeUserRecord);
+    }
+
+    async function fetchUsersDirect() {
+      if (isCloudEnabled && db) {
+        const snap = await db.ref('vaultchain/users').once('value');
+        const val = snap.val() || {};
+        usersCache = Object.values(val).map(normalizeUserRecord);
+        return usersCache;
+      }
+      return getLocalUsers().map(normalizeUserRecord);
+    }
+
+    async function upsertUserRecord(userObj) {
+      const cleanUser = normalizeUserRecord(userObj);
+      if (isCloudEnabled && db) {
+        await db.ref(`vaultchain/users/${cleanUser.id}`).set(cleanUser);
+      } else {
+        const list = getLocalUsers();
+        const idx = list.findIndex(u => u.id === cleanUser.id);
+        if (idx !== -1) list[idx] = cleanUser;
+        else list.push(cleanUser);
+        saveLocalUsers(list);
+        usersCache = list.map(normalizeUserRecord);
+      }
+    }
+
+    async function removeUserRecord(userId) {
+      if (isCloudEnabled && db) {
+        await db.ref(`vaultchain/users/${userId}`).remove();
+      } else {
+        const list = getLocalUsers().filter(u => u.id !== userId);
+        saveLocalUsers(list);
+        usersCache = list.map(normalizeUserRecord);
+      }
+    }
+
+    function getLogs() {
+      return isCloudEnabled ? logsCache : getLocalLogs();
+    }
+
+    async function saveLogRecord(entry) {
+      if (isCloudEnabled && db) {
+        await db.ref(`vaultchain/logs/${entry.id}`).set(entry);
+      } else {
+        const logs = getLocalLogs();
+        const idx = logs.findIndex(l => l.id === entry.id);
+        if (idx !== -1) logs[idx] = entry;
+        else logs.unshift(entry);
+        saveLocalLogs(logs);
+        logsCache = logs;
+      }
+    }
+
+    async function markAllLogsReadCloud() {
+      if (isCloudEnabled && db) {
+        const updates = {};
+        logsCache.forEach(l => {
+          if (!l.read) updates[`vaultchain/logs/${l.id}/read`] = true;
+        });
+        if (Object.keys(updates).length) {
+          await db.ref().update(updates);
+        }
+      } else {
+        const logs = getLocalLogs().map(l => ({ ...l, read: true }));
+        saveLocalLogs(logs);
+        logsCache = logs;
+      }
+    }
+
+    async function clearAllLogsCloud() {
+      if (isCloudEnabled && db) {
+        await db.ref('vaultchain/logs').remove();
+      } else {
+        saveLocalLogs([]);
+        logsCache = [];
+      }
+    }
+
+    async function setPaymentVerifiedCloud(clientId, paymentId, status) {
+      if (isCloudEnabled && db) {
+        if (status) {
+          await db.ref(`vaultchain/verified/${clientId}/${paymentId}`).set(true);
+        } else {
+          await db.ref(`vaultchain/verified/${clientId}/${paymentId}`).remove();
+        }
+      } else {
+        const all = getLocalVerifiedMap();
+        if (!all[clientId]) all[clientId] = {};
+        all[clientId][paymentId] = status;
+        saveLocalVerifiedMap(all);
+        verifiedClientCache = all[clientId];
+      }
     }
 
     function saveSession(sessionObj) {
@@ -1889,7 +2066,6 @@
       const deletedIds = new Set(Array.isArray(client.deletedPaymentIds) ? client.deletedPaymentIds : []);
       const map = new Map();
 
-      // 1. Geração automática todo dia 30 a partir do mês seguinte à data de início
       if (client.startDate && client.startDate.includes('-')) {
         const [startYearStr, startMonthStr] = client.startDate.split('-');
         let year = parseInt(startYearStr, 10);
@@ -1935,7 +2111,6 @@
         }
       }
 
-      // 2. Aplica personalizações ou parcelas manuais criadas no Painel ADM
       customList.forEach(item => {
         if (!item || !item.id || deletedIds.has(item.id)) return;
         map.set(item.id, {
@@ -2008,21 +2183,20 @@
         ip: 'Capturando IP...',
         location: 'Obtendo localização...',
         timestamp,
+        createdAtMs: Date.now(),
         read: false
       };
 
-      const logs = getLogs();
-      logs.unshift(entry);
-      saveLogs(logs);
+      await saveLogRecord(entry);
+
+      if (!document.getElementById('view-admin').classList.contains('hidden')) {
+        renderAdminLogs();
+      }
 
       const geo = await fetchGeoInfo();
-      const updatedLogs = getLogs();
-      const idx = updatedLogs.findIndex(item => item.id === logId);
-      if (idx !== -1) {
-        updatedLogs[idx].ip = geo.ip;
-        updatedLogs[idx].location = geo.location;
-        saveLogs(updatedLogs);
-      }
+      entry.ip = geo.ip;
+      entry.location = geo.location;
+      await saveLogRecord(entry);
 
       if (!document.getElementById('view-admin').classList.contains('hidden')) {
         renderAdminLogs();
@@ -2055,8 +2229,21 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function detachClientListeners() {
+      if (activeClientListenerRef) {
+        activeClientListenerRef.off();
+        activeClientListenerRef = null;
+      }
+      if (activeVerifiedListenerRef) {
+        activeVerifiedListenerRef.off();
+        activeVerifiedListenerRef = null;
+      }
+    }
+
     function logoutAll() {
+      detachClientListeners();
       activeClient = null;
+      verifiedClientCache = {};
       saveSession(null);
       document.getElementById('login-pass').value = '';
       showView(viewFront);
@@ -2070,33 +2257,43 @@
       e.preventDefault();
       const usernameInput = document.getElementById('login-user').value.trim();
       const passwordInput = document.getElementById('login-pass').value;
+      const btn = document.getElementById('btn-login-submit');
 
-      if (usernameInput === ADMIN_CREDENTIALS.username && passwordInput === ADMIN_CREDENTIALS.password) {
-        recordActivityLog('Login', `${usernameInput} (ADM)`, 'Acesso ao painel administrativo');
-        saveSession({ role: 'admin' });
-        openAdminPanel();
-        showToast('Acesso administrativo autorizado.', 'success');
-        return;
+      btn.disabled = true;
+      btn.textContent = 'Autenticando...';
+
+      try {
+        if (usernameInput === ADMIN_CREDENTIALS.username && passwordInput === ADMIN_CREDENTIALS.password) {
+          recordActivityLog('Login', `${usernameInput} (ADM)`, 'Acesso ao painel administrativo');
+          saveSession({ role: 'admin' });
+          await fetchUsersDirect();
+          openAdminPanel();
+          showToast('Acesso administrativo autorizado.', 'success');
+          return;
+        }
+
+        const users = await fetchUsersDirect();
+        const matchedUser = users.find(
+          u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput
+        );
+
+        if (!matchedUser) {
+          recordActivityLog('Login (Falha)', usernameInput || 'Desconhecido', 'Tentativa com credenciais inválidas');
+          showToast('Usuário ou senha inválidos.', 'error');
+          return;
+        }
+
+        recordActivityLog('Login', `${matchedUser.name} (@${matchedUser.username})`, `Nível ${matchedUser.level}`);
+        saveSession({ role: 'client', userId: matchedUser.id });
+        openClientPanel(matchedUser);
+        showToast(`Bem-vindo(a), ${matchedUser.name}!`, 'success');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Entrar na Plataforma';
       }
-
-      const users = getUsers();
-      const matchedUser = users.find(
-        u => u.username.toLowerCase() === usernameInput.toLowerCase() && u.password === passwordInput
-      );
-
-      if (!matchedUser) {
-        recordActivityLog('Login (Falha)', usernameInput || 'Desconhecido', 'Tentativa com credenciais inválidas');
-        showToast('Usuário ou senha inválidos.', 'error');
-        return;
-      }
-
-      recordActivityLog('Login', `${matchedUser.name} (@${matchedUser.username})`, `Nível ${matchedUser.level}`);
-      saveSession({ role: 'client', userId: matchedUser.id });
-      openClientPanel(matchedUser);
-      showToast(`Bem-vindo(a), ${matchedUser.name}!`, 'success');
     });
 
-    document.getElementById('invite-form').addEventListener('submit', (e) => {
+    document.getElementById('invite-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const name = document.getElementById('invite-name').value.trim();
       const contact = document.getElementById('invite-contact').value.trim();
@@ -2105,7 +2302,7 @@
       if (!name || !contact) return;
 
       const detailText = `Contato: ${contact}` + (code ? ` | Código: ${code}` : ' | Sem código');
-      recordActivityLog('Convite', name, detailText);
+      await recordActivityLog('Convite', name, detailText);
 
       showToast('Solicitação de convite registrada para análise da administração.', 'warning');
       document.getElementById('invite-form').reset();
@@ -2115,7 +2312,21 @@
     // PAINEL DE ADMINISTRADOR (LOGS + CRUD DE CLIENTES + HISTÓRICO EDITÁVEL)
     // =========================================================================
     function openAdminPanel() {
+      detachClientListeners();
       showView(viewAdmin);
+
+      const badge = document.getElementById('adm-cloud-badge');
+      const warn = document.getElementById('adm-local-warning');
+      if (isCloudEnabled) {
+        badge.textContent = '● Nuvem Tempo Real Conectada';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs font-bold text-emerald-400';
+        warn.classList.add('hidden');
+      } else {
+        badge.textContent = '○ Modo Local (Sem Firebase)';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 px-3 py-2 text-xs font-bold text-amber-400';
+        warn.classList.remove('hidden');
+      }
+
       renderAdminPanel();
     }
 
@@ -2157,7 +2368,7 @@
 
       container.innerHTML = logs.map(log => {
         const isInvite = log.type === 'Convite';
-        const isFail = log.type.includes('Falha');
+        const isFail = String(log.type || '').includes('Falha');
         const badgeStyle = isInvite
           ? 'bg-amber-500/15 text-amber-400 border-amber-500/40'
           : isFail
@@ -2277,8 +2488,7 @@
     }
 
     window.editAdminUser = function(userId) {
-      const users = getUsers();
-      const user = users.find(u => u.id === userId);
+      const user = getUsers().find(u => u.id === userId);
       if (!user) return;
 
       document.getElementById('adm-edit-id').value = user.id;
@@ -2298,12 +2508,10 @@
       window.scrollTo({ top: document.getElementById('adm-user-form').offsetTop - 90, behavior: 'smooth' });
     };
 
-    window.deleteAdminUser = function(userId) {
-      const users = getUsers();
-      const target = users.find(u => u.id === userId);
+    window.deleteAdminUser = async function(userId) {
+      const target = getUsers().find(u => u.id === userId);
       if (!target) return;
-      const filtered = users.filter(u => u.id !== userId);
-      saveUsers(filtered);
+      await removeUserRecord(userId);
       if (document.getElementById('adm-edit-id').value === userId) {
         resetAdminForm();
       }
@@ -2313,7 +2521,7 @@
 
     document.getElementById('btn-adm-cancel-edit').addEventListener('click', resetAdminForm);
 
-    document.getElementById('adm-user-form').addEventListener('submit', (e) => {
+    document.getElementById('adm-user-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('adm-edit-id').value.trim();
       const name = document.getElementById('adm-name').value.trim();
@@ -2340,10 +2548,10 @@
       }
 
       if (editId) {
-        const idx = users.findIndex(u => u.id === editId);
-        if (idx !== -1) {
-          users[idx] = {
-            ...users[idx],
+        const existing = users.find(u => u.id === editId);
+        if (existing) {
+          await upsertUserRecord({
+            ...existing,
             name,
             username,
             password,
@@ -2352,12 +2560,11 @@
             startDate,
             monthlyRate,
             level
-          };
-          saveUsers(users);
-          showToast(`Cliente "${name}" atualizado com sucesso!`, 'success');
+          });
+          showToast(`Cliente "${name}" atualizado em tempo real!`, 'success');
         }
       } else {
-        users.push({
+        await upsertUserRecord({
           id: 'usr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           name,
           username,
@@ -2370,23 +2577,21 @@
           customPayments: [],
           deletedPaymentIds: []
         });
-        saveUsers(users);
-        showToast(`Cliente "${name}" adicionado!`, 'success');
+        showToast(`Cliente "${name}" cadastrado na nuvem!`, 'success');
       }
 
       resetAdminForm();
       renderAdminPanel();
     });
 
-    document.getElementById('btn-adm-mark-read').addEventListener('click', () => {
-      const logs = getLogs().map(l => ({ ...l, read: true }));
-      saveLogs(logs);
+    document.getElementById('btn-adm-mark-read').addEventListener('click', async () => {
+      await markAllLogsReadCloud();
       renderAdminLogs();
       showToast('Todas as notificações foram marcadas como lidas.', 'success');
     });
 
-    document.getElementById('btn-adm-clear-logs').addEventListener('click', () => {
-      saveLogs([]);
+    document.getElementById('btn-adm-clear-logs').addEventListener('click', async () => {
+      await clearAllLogsCloud();
       renderAdminLogs();
       showToast('Logs limpos com sucesso.', 'info');
     });
@@ -2398,14 +2603,12 @@
     // =========================================================================
     window.openAdminHistoryModal = function(userId) {
       admHistoryUserId = userId;
-      const users = getUsers();
-      const user = users.find(u => u.id === userId);
+      const user = getUsers().find(u => u.id === userId);
       if (!user) return;
 
       document.getElementById('adm-hist-title').textContent = `Histórico de Parcelas • ${user.name}`;
       document.getElementById('adm-hist-subtitle').textContent = `Saldo travado atual: USD $${formatUSD(user.lockedBalance)} • Início: ${formatBRDate(user.startDate)}`;
 
-      // Pré-preenche valores sugeridos nos formulários do modal
       const batchRate = parseFloat(document.getElementById('batch-rate').value) || 4;
       document.getElementById('batch-amount').value = (Number(user.lockedBalance || 0) * (batchRate / 100)).toFixed(2);
       resetSinglePaymentForm(user);
@@ -2428,8 +2631,7 @@
     }
 
     function renderAdminHistoryList() {
-      const users = getUsers();
-      const user = users.find(u => u.id === admHistoryUserId);
+      const user = getUsers().find(u => u.id === admHistoryUserId);
       if (!user) return;
 
       const payments = getClientPayments(user);
@@ -2489,7 +2691,6 @@
       `).join('');
     }
 
-    // Recálculo automático do valor em USD ao digitar taxa nos formulários do modal
     document.getElementById('batch-rate').addEventListener('input', () => {
       const user = getUsers().find(u => u.id === admHistoryUserId);
       if (!user) return;
@@ -2504,8 +2705,7 @@
       document.getElementById('single-pay-amount').value = (Number(user.lockedBalance || 0) * (rate / 100)).toFixed(2);
     });
 
-    // Submissão em Lote por Período (ex: 2024-01 até 2024-06)
-    document.getElementById('adm-batch-form').addEventListener('submit', (e) => {
+    document.getElementById('adm-batch-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fromVal = document.getElementById('batch-from').value;
       const toVal = document.getElementById('batch-to').value;
@@ -2518,11 +2718,9 @@
         return;
       }
 
-      const users = getUsers();
-      const idx = users.findIndex(u => u.id === admHistoryUserId);
-      if (idx === -1) return;
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
 
-      const user = users[idx];
       const customList = Array.isArray(user.customPayments) ? [...user.customPayments] : [];
       const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
 
@@ -2546,11 +2744,8 @@
         };
 
         const existingIdx = customList.findIndex(p => p.id === id);
-        if (existingIdx !== -1) {
-          customList[existingIdx] = item;
-        } else {
-          customList.push(item);
-        }
+        if (existingIdx !== -1) customList[existingIdx] = item;
+        else customList.push(item);
 
         count++;
         m++;
@@ -2560,19 +2755,17 @@
         }
       }
 
-      users[idx] = {
+      await upsertUserRecord({
         ...user,
         customPayments: customList,
         deletedPaymentIds: Array.from(deletedSet)
-      };
-      saveUsers(users);
+      });
       renderAdminHistoryList();
       renderAdminUsers();
-      showToast(`${count} parcela(s) atualizada(s) para ${level} (${rate}%)!`, 'success');
+      showToast(`${count} parcela(s) atualizada(s) em tempo real para ${level} (${rate}%)!`, 'success');
     });
 
-    // Submissão de Parcela Individual
-    document.getElementById('adm-single-payment-form').addEventListener('submit', (e) => {
+    document.getElementById('adm-single-payment-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editingId = document.getElementById('single-pay-id').value.trim();
       const parsed = parseBRDateToIdAndSortKey(document.getElementById('single-pay-date').value);
@@ -2585,15 +2778,12 @@
       const rate = Math.max(0, parseFloat(document.getElementById('single-pay-rate').value) || 0);
       const amount = Math.max(0, parseFloat(document.getElementById('single-pay-amount').value) || 0);
 
-      const users = getUsers();
-      const idx = users.findIndex(u => u.id === admHistoryUserId);
-      if (idx === -1) return;
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
 
-      const user = users[idx];
       let customList = Array.isArray(user.customPayments) ? [...user.customPayments] : [];
       const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
 
-      // Se editou mudando a data/id, remove o id antigo caso fosse custom
       if (editingId && editingId !== parsed.id) {
         customList = customList.filter(p => p.id !== editingId);
       }
@@ -2609,22 +2799,19 @@
       };
 
       const existingIdx = customList.findIndex(p => p.id === parsed.id);
-      if (existingIdx !== -1) {
-        customList[existingIdx] = item;
-      } else {
-        customList.push(item);
-      }
+      if (existingIdx !== -1) customList[existingIdx] = item;
+      else customList.push(item);
 
-      users[idx] = {
+      const updated = {
         ...user,
         customPayments: customList,
         deletedPaymentIds: Array.from(deletedSet)
       };
-      saveUsers(users);
-      resetSinglePaymentForm(users[idx]);
+      await upsertUserRecord(updated);
+      resetSinglePaymentForm(updated);
       renderAdminHistoryList();
       renderAdminUsers();
-      showToast(`Parcela ${parsed.date} salva no histórico!`, 'success');
+      showToast(`Parcela ${parsed.date} salva em tempo real!`, 'success');
     });
 
     window.editSinglePayment = function(paymentId) {
@@ -2645,61 +2832,81 @@
 
     document.getElementById('btn-single-pay-cancel').addEventListener('click', () => resetSinglePaymentForm());
 
-    window.restoreSinglePayment = function(paymentId) {
-      const users = getUsers();
-      const idx = users.findIndex(u => u.id === admHistoryUserId);
-      if (idx === -1) return;
-
-      const user = users[idx];
+    window.restoreSinglePayment = async function(paymentId) {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
       const customList = (user.customPayments || []).filter(p => p.id !== paymentId);
-      users[idx] = { ...user, customPayments: customList };
-      saveUsers(users);
+      await upsertUserRecord({ ...user, customPayments: customList });
       renderAdminHistoryList();
       renderAdminUsers();
       showToast('Parcela restaurada para o cálculo automático.', 'info');
     };
 
-    window.deleteSinglePayment = function(paymentId) {
-      const users = getUsers();
-      const idx = users.findIndex(u => u.id === admHistoryUserId);
-      if (idx === -1) return;
-
-      const user = users[idx];
+    window.deleteSinglePayment = async function(paymentId) {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
       const customList = (user.customPayments || []).filter(p => p.id !== paymentId);
       const deletedSet = new Set(Array.isArray(user.deletedPaymentIds) ? user.deletedPaymentIds : []);
       deletedSet.add(paymentId);
 
-      users[idx] = {
+      await upsertUserRecord({
         ...user,
         customPayments: customList,
         deletedPaymentIds: Array.from(deletedSet)
-      };
-      saveUsers(users);
+      });
       renderAdminHistoryList();
       renderAdminUsers();
       showToast('Parcela removida do histórico.', 'info');
     };
 
-    document.getElementById('btn-adm-sync-total').addEventListener('click', () => {
-      const users = getUsers();
-      const idx = users.findIndex(u => u.id === admHistoryUserId);
-      if (idx === -1) return;
-
-      const payments = getClientPayments(users[idx]);
+    document.getElementById('btn-adm-sync-total').addEventListener('click', async () => {
+      const user = getUsers().find(u => u.id === admHistoryUserId);
+      if (!user) return;
+      const payments = getClientPayments(user);
       const sum = payments.reduce((acc, p) => acc + Number(p.amount || 0), 0);
-      users[idx].totalYield = Number(sum.toFixed(2));
-      saveUsers(users);
+      await upsertUserRecord({ ...user, totalYield: Number(sum.toFixed(2)) });
       renderAdminPanel();
       showToast(`Rendimento Acumulado sincronizado: USD $${formatUSD(sum)}`, 'success');
     });
 
     // =========================================================================
-    // PAINEL DO CLIENTE (ESTILO APP MOBILE-FIRST)
+    // PAINEL DO CLIENTE (SINCRONIZADO EM TEMPO REAL COM O ADM)
     // =========================================================================
+    function attachClientRealtimeListeners(clientId) {
+      detachClientListeners();
+
+      if (isCloudEnabled && db) {
+        activeClientListenerRef = db.ref(`vaultchain/users/${clientId}`);
+        activeClientListenerRef.on('value', (snap) => {
+          if (!snap.exists()) {
+            showToast('Esta conta foi encerrada pela administração.', 'error');
+            logoutAll();
+            return;
+          }
+          activeClient = normalizeUserRecord(snap.val());
+          if (!viewClient.classList.contains('hidden')) {
+            populateClientData();
+          }
+        });
+
+        activeVerifiedListenerRef = db.ref(`vaultchain/verified/${clientId}`);
+        activeVerifiedListenerRef.on('value', (snap) => {
+          verifiedClientCache = snap.val() || {};
+          if (!viewClient.classList.contains('hidden')) {
+            renderClientHistory();
+          }
+        });
+      } else {
+        const all = getLocalVerifiedMap();
+        verifiedClientCache = all[clientId] || {};
+      }
+    }
+
     function openClientPanel(client) {
-      activeClient = client;
+      activeClient = normalizeUserRecord(client);
       showView(viewClient);
       switchClientTab('inicio');
+      attachClientRealtimeListeners(activeClient.id);
       populateClientData();
       initChartOnce();
     }
@@ -2712,12 +2919,10 @@
       const badgeText = `${activeClient.level} • ${rateStr}`;
       const monthlyUSD = Number(activeClient.lockedBalance) * (Number(activeClient.monthlyRate) / 100);
 
-      // Cabeçalho
       document.getElementById('client-avatar-initials').textContent = initials;
       document.getElementById('client-header-name').textContent = activeClient.name;
       document.getElementById('client-header-badge').textContent = badgeText;
 
-      // Aba Início
       document.getElementById('client-start-date-pill').textContent = `Início: ${formatBRDate(activeClient.startDate)}`;
       document.getElementById('client-locked-balance').textContent = `USD $${formatUSD(activeClient.lockedBalance)}`;
       document.getElementById('client-total-yield').textContent = `USD $${formatUSD(activeClient.totalYield)}`;
@@ -2726,26 +2931,19 @@
       document.getElementById('client-clock-monthly-badge').textContent = `$${formatUSD(monthlyUSD)} / mês`;
       document.getElementById('daily-target-label').textContent = `Meta do dia: $${(monthlyUSD / 30).toFixed(4)}`;
 
-      // Modal PIX principal
       document.getElementById('pix-modal-principal').textContent = `USD $${formatUSD(activeClient.lockedBalance)}`;
 
-      // Níveis
       renderClientTiers();
-
-      // Histórico
       renderClientHistory();
 
-      // Calculadora
       document.getElementById('calc-current-balance-pill').textContent = `Atual: $${formatUSD(activeClient.lockedBalance, 0)}`;
       updateCalculator();
 
-      // Perfil
       document.getElementById('profile-avatar-initials').textContent = initials;
       document.getElementById('profile-name-title').textContent = activeClient.name;
       document.getElementById('profile-field-name').textContent = activeClient.name;
       document.getElementById('profile-field-level').textContent = `${activeClient.level} (${rateStr})`;
 
-      // Relógio imediato
       updateDailyClock();
     }
 
@@ -2780,7 +2978,6 @@
       }).join('');
     }
 
-    // Navegação das 5 abas inferiores
     const navButtons = document.querySelectorAll('.nav-btn');
     const tabPanels = document.querySelectorAll('.app-tab');
 
@@ -2842,8 +3039,7 @@
     function renderClientHistory() {
       if (!activeClient) return;
       const payments = getClientPayments(activeClient);
-      const verifiedAll = getVerifiedMap();
-      const clientVerified = verifiedAll[activeClient.id] || {};
+      const clientVerified = isCloudEnabled ? verifiedClientCache : (getLocalVerifiedMap()[activeClient.id] || {});
       const verifiedCount = payments.filter(p => clientVerified[p.id]).length;
 
       document.getElementById('history-total-received').textContent = `USD $${formatUSD(activeClient.totalYield)}`;
@@ -2914,16 +3110,15 @@
       }).join('');
     }
 
-    window.toggleClientReceived = function(paymentId) {
+    window.toggleClientReceived = async function(paymentId) {
       if (!activeClient) return;
-      const all = getVerifiedMap();
-      if (!all[activeClient.id]) all[activeClient.id] = {};
-      all[activeClient.id][paymentId] = !all[activeClient.id][paymentId];
-      saveVerifiedMap(all);
+      const current = isCloudEnabled ? verifiedClientCache : (getLocalVerifiedMap()[activeClient.id] || {});
+      const nextStatus = !current[paymentId];
+      await setPaymentVerifiedCloud(activeClient.id, paymentId, nextStatus);
       renderClientHistory();
       showToast(
-        all[activeClient.id][paymentId] ? 'Parcela confirmada como ✓ Verificado!' : 'Marcação removida.',
-        all[activeClient.id][paymentId] ? 'success' : 'info'
+        nextStatus ? 'Parcela confirmada como ✓ Verificado!' : 'Marcação removida.',
+        nextStatus ? 'success' : 'info'
       );
     };
 
@@ -3139,17 +3334,19 @@
     // =========================================================================
     // INICIALIZAÇÃO NO CARREGAMENTO DA PÁGINA
     // =========================================================================
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
+      initCloudDatabase();
+
       updateGlobalYieldCounter();
       setInterval(updateGlobalYieldCounter, 1000);
       setInterval(updateDailyClock, 1000);
 
-      // Restaurar sessão ativa se recarregar a página
       const session = getSession();
       if (session?.role === 'admin') {
+        await fetchUsersDirect();
         openAdminPanel();
       } else if (session?.role === 'client' && session.userId) {
-        const users = getUsers();
+        const users = await fetchUsersDirect();
         const found = users.find(u => u.id === session.userId);
         if (found) {
           openClientPanel(found);
